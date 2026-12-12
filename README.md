@@ -4,8 +4,9 @@ Statistiksida för Högsbo Basket F13 röd (DU14A Höst) och F13 vit (DU14B Hös
 
 Sidan visas på GitHub Pages: https://martinlandstrom.github.io/HogsbobasketF13/
 
-- **Säsong:** poäng och fouls per kvart, poängsviter och deras betydelse, spelarsnitt, matcher, hemma och borta
+- **Säsong:** poäng och fouls per kvart, poängsviter och deras betydelse, matcher, hemma och borta
 - **Match:** resultat, coacher, poängförlopp med sviter och timeouts markerade, kvartar, poängtyper och laguppställningar
+- **Spelare:** all spelarstatistik för röd, vit eller båda lagen, sorterbar, med varje spelares matcher
 - **Tabell:** serietabellen
 - **Analys:** har timeouts någon effekt på motståndarens poängsviter?
 
