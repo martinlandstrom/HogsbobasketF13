@@ -1,0 +1,13 @@
+# Högsbo Basket F13, statistik 2026-27
+
+Statistiksida för Högsbo Basket F13 röd (DU14A Höst) och F13 vit (DU14B Höst) i Westra Baskets ungdomsserie för flickor U14.
+
+Sidan visas på GitHub Pages: https://martinlandstrom.github.io/HogsbobasketF13/
+
+- **Säsong:** poäng och fouls per kvart, poängsviter och deras betydelse, spelarsnitt, matcher, hemma och borta
+- **Match:** resultat, coacher, poängförlopp, kvartar, poängtyper och laguppställningar
+- **Tabell:** serietabellen
+
+Data kommer från matchloggar och laguppställningar i Profixio. Högsbos spelare visas med förnamn och efternamnsinitial, motståndarnas spelare med tröjnummer.
+
+Hela sidan är en fristående fil, `index.html`.
