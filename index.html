@@ -184,10 +184,10 @@ th[aria-sort=descending] button::after{content:" ▾"}th[aria-sort=ascending] bu
       <div class="qb" id="mq"></div><div class="ql"><span>Q1</span><span>Q2</span><span>Q3</span><span>Q4</span></div>
       <div class="scroll" style="margin-top:14px"><table class="sticky"><thead><tr><th class="l"></th><th>Q1</th><th>Q2</th><th>Q3</th><th>Q4</th><th>Tot</th></tr></thead><tbody id="mqt"></tbody></table></div></div>
     <div class="card"><h2>Poängtyper</h2><p class="note">Antal lyckade skott.</p><div class="st" id="mst"></div></div>
-    <div class="card w"><h2>Laguppställning Högsbo</h2><p class="note">K = kapten. F1 till F4 är fouls per kvart.</p>
-      <div class="scroll"><table class="sticky"><thead><tr><th class="l">Spelare</th><th>Nr</th><th>Poäng</th><th>1p</th><th>2p</th><th>3p</th><th>Fouls</th><th>F1</th><th>F2</th><th>F3</th><th>F4</th></tr></thead><tbody id="th"></tbody></table></div></div>
-    <div class="card w"><h2 id="tmh">Motståndaren</h2><p class="note">Motståndarnas spelare visas med tröjnummer.</p>
-      <div class="scroll"><table class="sticky"><thead><tr><th class="l">Spelare</th><th>Poäng</th><th>1p</th><th>2p</th><th>3p</th><th>Fouls</th><th>F1</th><th>F2</th><th>F3</th><th>F4</th></tr></thead><tbody id="tm"></tbody></table></div></div>
+    <div class="card w"><h2>Laguppställning Högsbo</h2><p class="note">K = kapten. F1 till F4 är fouls per kvart. Tryck på Nr, Poäng eller Fouls för att sortera.</p>
+      <div class="scroll"><table class="sticky" id="tht"><thead><tr><th class="l">Spelare</th><th data-k="nr" aria-sort="ascending"><button>Nr</button></th><th data-k="poang"><button>Poäng</button></th><th>1p</th><th>2p</th><th>3p</th><th data-k="fouls"><button>Fouls</button></th><th>F1</th><th>F2</th><th>F3</th><th>F4</th></tr></thead><tbody id="th"></tbody></table></div></div>
+    <div class="card w"><h2 id="tmh">Motståndaren</h2><p class="note">Motståndarnas spelare visas med tröjnummer. Tryck på Spelare, Poäng eller Fouls för att sortera.</p>
+      <div class="scroll"><table class="sticky" id="tmt"><thead><tr><th class="l" data-k="nr" aria-sort="ascending"><button>Spelare</button></th><th data-k="poang"><button>Poäng</button></th><th>1p</th><th>2p</th><th>3p</th><th data-k="fouls"><button>Fouls</button></th><th>F1</th><th>F2</th><th>F3</th><th>F4</th></tr></thead><tbody id="tm"></tbody></table></div></div>
   </div>
 </section>
 <style>
@@ -479,6 +479,23 @@ const lineObs = new ResizeObserver(() => { if (!$('#v-match').hidden) drawLine()
 lineObs.observe($('#line'));
 const cur = () => M.find((m) => m.match_id === sel) || last;
 
+// Laguppställningar: tröjnummer som standard, sorterbar på poäng och fouls
+const luS = {th: {k: 'nr', d: 1}, tm: {k: 'nr', d: 1}}; let luM = null;
+const luNr = (r) => { const n = parseInt(r.nr, 10); return Number.isNaN(n) ? 999 : n; };
+function luSort(rows, id) {
+  const {k, d} = luS[id];
+  return rows.slice().sort((a, b) => k === 'nr' ? d * (luNr(a) - luNr(b)) : (d * (a[k] - b[k]) || luNr(a) - luNr(b)));
+}
+function luHead() {
+  ['th', 'tm'].forEach((id) => document.querySelectorAll(`#${id}t th[data-k]`).forEach((th) => {
+    if (th.dataset.k === luS[id].k) th.setAttribute('aria-sort', luS[id].d > 0 ? 'ascending' : 'descending'); else th.removeAttribute('aria-sort');
+  }));
+}
+['th', 'tm'].forEach((id) => document.querySelectorAll(`#${id}t th[data-k]`).forEach((th) => th.addEventListener('click', () => {
+  const k = th.dataset.k, s = luS[id];
+  if (s.k === k) s.d *= -1; else { s.k = k; s.d = k === 'nr' ? 1 : -1; }
+  luHead(); showMatch();
+})));
 function showMatch() {
   const m = cur();
   $('#sel').value = m.match_id;
@@ -505,9 +522,10 @@ function showMatch() {
     `<div class="row"><span>${l}</span><div class="bars"><div class="bar" style="width:${m['hogsbo_' + k] / mx * 100}%;background:var(--red)">${m['hogsbo_' + k]}</div><div class="bar" style="width:${m['mot_' + k] / mx * 100}%;background:var(--opp)">${m['mot_' + k]}</div></div></div>`).join('');
   const pl = D.spelare_match.filter((r) => r.match_id === m.match_id);
   const fq = (r) => [1, 2, 3, 4].map((i) => `<td>${r['f_q' + i]}</td>`).join('');
-  $('#th').innerHTML = pl.filter((r) => r.hogsbo).map((r) => `<tr><td class="l">${esc(r.namn)}${r.kapten ? '<span class="k">K</span>' : ''}</td><td>${esc(r.nr)}</td><td class="s">${r.poang}</td><td>${r.p1}</td><td>${r.p2}</td><td>${r.p3}</td><td>${r.fouls}</td>${fq(r)}</tr>`).join('');
+  if (luM !== m.match_id) { luM = m.match_id; luS.th = {k: 'nr', d: 1}; luS.tm = {k: 'nr', d: 1}; luHead(); }
+  $('#th').innerHTML = luSort(pl.filter((r) => r.hogsbo), 'th').map((r) => `<tr><td class="l">${esc(r.namn)}${r.kapten ? '<span class="k">K</span>' : ''}</td><td>${esc(r.nr)}</td><td class="s">${r.poang}</td><td>${r.p1}</td><td>${r.p2}</td><td>${r.p3}</td><td>${r.fouls}</td>${fq(r)}</tr>`).join('');
   $('#tmh').textContent = m.motstandare_kort;
-  $('#tm').innerHTML = pl.filter((r) => !r.hogsbo).map((r) => `<tr><td class="l">${esc(r.namn)}${r.kapten ? '<span class="k">K</span>' : ''}</td><td class="s">${r.poang}</td><td>${r.p1}</td><td>${r.p2}</td><td>${r.p3}</td><td>${r.fouls}</td>${fq(r)}</tr>`).join('');
+  $('#tm').innerHTML = luSort(pl.filter((r) => !r.hogsbo), 'tm').map((r) => `<tr><td class="l">${esc(r.namn)}${r.kapten ? '<span class="k">K</span>' : ''}</td><td class="s">${r.poang}</td><td>${r.p1}</td><td>${r.p2}</td><td>${r.p3}</td><td>${r.fouls}</td>${fq(r)}</tr>`).join('');
 }
 
 function view(v, scroll) {
