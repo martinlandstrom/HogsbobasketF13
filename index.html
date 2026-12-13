@@ -191,6 +191,7 @@ th[aria-sort=descending] button::after{content:" ▾"}th[aria-sort=ascending] bu
   </div>
 </section>
 <style>
+.gl{margin:0 0 14px;padding-left:20px}.gl li{margin:4px 0}.gh{margin:6px 0 2px;font-size:19px;text-transform:uppercase}.gt td,.gt th{text-align:right}.gt .l{text-align:left}.gt .on{background:light-dark(#fde8e8,#3a1517);font-weight:700}.gt tr.cur td{border-top:2px solid var(--red);border-bottom:2px solid var(--red)}
 .tt tr.me td{background:light-dark(#fde8e8,#3a1517);font-weight:700}
 .tt tr.me td:first-child{box-shadow:inset 4px 0 var(--red)}
 .form{display:inline-flex;gap:3px}
@@ -268,6 +269,20 @@ details p,details li{color:var(--mut);font-size:15px}
       <li>Profixio har ingen matchklocka, så analysen bygger på poängens ordning, inte på tid.</li>
       <li id="djsaknas"></li>
     </ul></details>
+  <div class="card w" id="grans" style="margin-top:16px"><h2>Hur stor är en svit?</h2>
+    <p>En svit är poäng i rad utan att motståndaren gör några. Det finns ingen officiell gräns för när en svit räknas som stor. Den här sidan räknar från 8 poäng i rad, ungefär fyra raka korgar. I U14 görs betydligt färre poäng per match än i seniorbasket, så 8 raka poäng väger tungt.</p>
+    <ul class="gl">
+      <li>Uttrycket "basketball is a game of runs" brukar förklaras med att lagen spelar jämnt en stund tills ett av dem gör 6 eller 8 raka poäng.</li>
+      <li>En NBA-analys använde 7 poäng i rad, tre raka anfall med poäng, och skrev själv att talet var valt för att man måste börja någonstans.</li>
+      <li>Det mest etablerade måttet i dag är 10 poäng i rad, som statistikern Evan Miyakawa kallar en "Kill Shot".</li>
+    </ul>
+    <h3 class="gh">Vad händer med en annan gräns</h3>
+    <p class="note">Poängskillnad i stora sviter och i övrigt spel, för alla tre lagen. Andel är hur stor del av alla poäng i lagets matcher som görs i stora sviter. Valt lag är markerat.</p>
+    <div class="scroll"><table class="sticky gt"><thead id="gth"></thead><tbody id="gtb"></tbody></table></div>
+    <p class="sbtxt" id="gtxt" style="margin-top:12px"></p>
+    <p class="note">Med 6 hamnar ungefär hälften av alla poäng i sviter, så vanligt fram och tillbaka räknas in. Med 12 blir sviterna så få att jämförelsen bygger på enstaka matcher. 8 passar poängnivån i U14, medan 10 är lättare att jämföra med hur sviter brukar mätas i övrigt. Säg gärna "8 poäng i rad" när resultatet diskuteras, eftersom slutsatsen om övrigt spel kan bero på gränsen.</p>
+    <p class="note">Källor: <a href="https://barrypopik.com/blog/basketball_is_a_game_of_runs" target="_blank" rel="noopener">Barry Popik, "Basketball is a game of runs"</a> · <a href="https://fansided.com/2015/05/30/a-game-of-runs-measuring-spurtability" target="_blank" rel="noopener">FanSided, A Game of Runs</a> · <a href="https://kingjamesgospel.com/killshot-why-are-cavaliers-best-team-stopping-them" target="_blank" rel="noopener">King James Gospel om Kill Shot</a></p>
+  </div>
 </section>
 <p class="note" style="margin-top:24px">Källa: Profixio, matchloggar och laguppställningar. Uppdaterad <span id="upd"></span>.</p>
 </main>
@@ -304,7 +319,24 @@ function renderSvitbet() {
   const mx = Math.max(1, ...st.map((x) => Math.max(x.h, x.o)));
   $('#sbl').innerHTML = st.slice().reverse().map((x) => `<button class="sbr" data-m="${esc(x.m.match_id)}"><span>${esc(x.m.match)}<small class="${x.m.diff > 0 ? 'pos' : 'neg'}">${x.m.diff > 0 ? 'Vinst' : 'Förlust'} ${x.m.hogsbo}–${x.m.mot}</small></span><span class="bb"><div><i style="width:${x.h / mx * 70}%;background:var(--red)"></i>${x.h} p${x.hn ? ` (${x.hn} st)` : ''}</div><div><i style="width:${x.o / mx * 70}%;background:var(--opp)"></i>${x.o} p${x.on ? ` (${x.on} st)` : ''}</div></span><span class="o ${x.rest > 0 ? 'pos' : x.rest < 0 ? 'neg' : ''}">${esc(sgn(x.rest))}<small>övrigt spel</small></span></button>`).join('');
 }
+function renderGrans() {
+  const G = [6, 8, 10, 12], TS = [['rod', 'Röd'], ['vit', 'Vit'], ['region', 'Region']].filter(([k]) => ALL[k]);
+  const calc = (X, b) => {
+    const rs = X.sviter_alla.filter((r) => r.poang >= b);
+    const h = rs.filter((r) => r.hogsbo_svit).reduce((a, r) => a + r.poang, 0), o = rs.filter((r) => !r.hogsbo_svit).reduce((a, r) => a + r.poang, 0);
+    const tot = X.matcher.reduce((a, m) => a + m.diff, 0), all = X.matcher.reduce((a, m) => a + m.hogsbo + m.mot, 0);
+    let win = 0, dec = 0;
+    X.matcher.forEach((m) => { const x = rs.filter((r) => r.match_id === m.match_id); const hh = x.filter((r) => r.hogsbo_svit).reduce((a, r) => a + r.poang, 0), oo = x.filter((r) => !r.hogsbo_svit).reduce((a, r) => a + r.poang, 0); if (hh !== oo) { dec++; if ((hh > oo) === (m.diff > 0)) win++; } });
+    return {s: h - o, rest: tot - (h - o), pct: Math.round(100 * (h + o) / Math.max(1, all)), win, dec};
+  };
+  $('#gth').innerHTML = `<tr><th class="l">Gräns</th>${TS.map(([k, n]) => `<th class="${k === T ? 'on' : ''}">${n}<br><small>sviter / övrigt</small></th>`).join('')}<th>Andel<br><small>${TS.find(([k]) => k === T)[1]}</small></th></tr>`;
+  $('#gtb').innerHTML = G.map((b) => { const c = calc(D, b); return `<tr class="${b === BIG ? 'cur' : ''}"><td class="l">${b}+ poäng${b === BIG ? ' (nu)' : ''}</td>${TS.map(([k]) => { const x = calc(ALL[k], b); return `<td class="${k === T ? 'on' : ''}">${esc(sgn(x.s))} / ${esc(sgn(x.rest))}</td>`; }).join('')}<td>${c.pct} %</td></tr>`; }).join('');
+  const a = calc(D, 8), b = calc(D, 10), n = TS.find(([k]) => k === T)[1];
+  const same = Math.sign(a.rest) === Math.sign(b.rest);
+  $('#gtxt').textContent = `${n}: med 8 poäng som gräns blir övrigt spel ${sgn(a.rest)}, med 10 blir det ${sgn(b.rest)}. ` + (same ? 'Slutsatsen om övrigt spel pekar åt samma håll med båda gränserna.' : 'Slutsatsen om övrigt spel beror alltså på var gränsen dras.') + ` Laget med flest poäng i stora sviter vann ${a.win} av ${a.dec} matcher där sviterna inte gick jämnt upp.`;
+}
 function renderDjup() {
+  renderGrans();
   const A = D.to, med = A.med, ut = A.utan;
   const totTo = A.hogsbo.length;
   $('#djk').innerHTML = [[totTo, 'Högsbos timeouts'], [med.n || 0, 'Under en motståndarsvit'], [med.n ? `${med.brots_direkt} av ${med.n}` : '–', 'Sviten bröts direkt'], [med.n ? med.andel + ' %' : '–', 'Högsbos andel av nästa 10 poäng']]
