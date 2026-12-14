@@ -23,6 +23,7 @@ button,select{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--red);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<style>body.hidep .pl{display:none!important}</style>
 </head>
 <body>
 
@@ -56,7 +57,7 @@ nav.tabs button[aria-selected=true]{opacity:1;border-bottom-color:#fff}
 <nav class="tabs"><div class="wrap" role="tablist">
   <button id="t-sasong" role="tab" aria-selected="true" data-v="sasong">Säsong</button>
   <button id="t-match" role="tab" aria-selected="false" data-v="match">Match</button>
-  <button id="t-spelare" role="tab" aria-selected="false" data-v="spelare">Spelare</button>
+  <button id="t-spelare" class="pl" role="tab" aria-selected="false" data-v="spelare">Spelare</button>
   <button id="t-tabell" role="tab" aria-selected="false" data-v="tabell">Tabell</button>
   <button id="t-djup" role="tab" aria-selected="false" data-v="djup">Analys</button>
 </div></nav>
@@ -186,9 +187,9 @@ th[aria-sort=descending] button::after{content:" ▾"}th[aria-sort=ascending] bu
       <div class="qb" id="mq"></div><div class="ql"><span>Q1</span><span>Q2</span><span>Q3</span><span>Q4</span></div>
       <div class="scroll" style="margin-top:14px"><table class="sticky"><thead><tr><th class="l"></th><th>Q1</th><th>Q2</th><th>Q3</th><th>Q4</th><th>Tot</th></tr></thead><tbody id="mqt"></tbody></table></div></div>
     <div class="card"><h2>Poängtyper</h2><p class="note">Antal lyckade skott.</p><div class="st" id="mst"></div></div>
-    <div class="card w"><h2>Laguppställning Högsbo</h2><p class="note">K = kapten. F1 till F4 är fouls per kvart. Tryck på Nr, Poäng eller Fouls för att sortera.</p>
+    <div class="card w pl"><h2>Laguppställning Högsbo</h2><p class="note">K = kapten. F1 till F4 är fouls per kvart. Tryck på Nr, Poäng eller Fouls för att sortera.</p>
       <div class="scroll"><table class="sticky" id="tht"><thead><tr><th class="l">Spelare</th><th data-k="nr" aria-sort="ascending"><button>Nr</button></th><th data-k="poang"><button>Poäng</button></th><th>1p</th><th>2p</th><th>3p</th><th data-k="fouls"><button>Fouls</button></th><th>F1</th><th>F2</th><th>F3</th><th>F4</th></tr></thead><tbody id="th"></tbody></table></div></div>
-    <div class="card w"><h2 id="tmh">Motståndaren</h2><p class="note">Motståndarnas spelare visas med tröjnummer. Tryck på Spelare, Poäng eller Fouls för att sortera.</p>
+    <div class="card w pl"><h2 id="tmh">Motståndaren</h2><p class="note">Motståndarnas spelare visas med tröjnummer. Tryck på Spelare, Poäng eller Fouls för att sortera.</p>
       <div class="scroll"><table class="sticky" id="tmt"><thead><tr><th class="l" data-k="nr" aria-sort="ascending"><button>Spelare</button></th><th data-k="poang"><button>Poäng</button></th><th>1p</th><th>2p</th><th>3p</th><th data-k="fouls"><button>Fouls</button></th><th>F1</th><th>F2</th><th>F3</th><th>F4</th></tr></thead><tbody id="tm"></tbody></table></div></div>
   </div>
 </section>
@@ -212,7 +213,7 @@ th[aria-sort=descending] button::after{content:" ▾"}th[aria-sort=ascending] bu
 .pm{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,120px),1fr));gap:10px}
 .pm div{border-left:3px solid var(--red);padding-left:8px}.pm dt{color:var(--mut);font-size:13px}.pm dd{margin:0;font-family:var(--hd);font-size:30px;line-height:1.1}
 </style>
-<section id="v-spelare" hidden>
+<section id="v-spelare" class="pl" hidden>
   <p class="lead" id="splead"></p>
   <p class="sub" id="spsub"></p>
   <div class="seg" role="group" aria-label="Visa lag"></div>
@@ -598,13 +599,15 @@ function view(v, scroll) {
   if (isM) { showMatch(); drawLine(); }
   if (scroll) window.scrollTo({top: 0});
 }
+const HIDE_PLAYERS = true; // spelarstatistik dold; sätt false för att visa igen
+if (HIDE_PLAYERS) document.body.classList.add('hidep');
 let curView = 'sasong';
 function route() {
   const [t0, v0 = 'sasong'] = location.hash.slice(1).split('-');
   const t = ALL[t0] ? t0 : 'rod';
   if (t !== T || !M) { T = t; renderTeam(); }
   if (/^m\d+$/.test(v0) && M.some((m) => m.match_id === v0.slice(1))) { sel = v0.slice(1); curView = 'match'; }
-  else curView = ['match', 'spelare', 'tabell', 'djup'].includes(v0) ? v0 : 'sasong';
+  else curView = ['match', 'spelare', 'tabell', 'djup'].includes(v0) && !(HIDE_PLAYERS && v0 === 'spelare') ? v0 : 'sasong';
   view(curView);
 }
 const go = (id) => { sel = id; location.hash = T + '-m' + id; };
