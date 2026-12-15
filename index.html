@@ -665,7 +665,7 @@ if (HIDE_PLAYERS) document.body.classList.add('hidep');
 let curView = 'sasong';
 function route() {
   const [t0, v0 = 'sasong'] = location.hash.slice(1).split('-');
-  const t = ALL[t0] ? t0 : 'rod';
+  const t = ALL[t0] ? t0 : (SEASONS[0][4] || 'rod');
   if (t !== T || !M) { T = t; renderTeam(); }
   if (/^m\d+$/.test(v0) && M.some((m) => m.match_id === v0.slice(1))) { sel = v0.slice(1); curView = 'match'; }
   else curView = ['match', 'spelare', 'tabell', 'djup'].includes(v0) && !(HIDE_PLAYERS && v0 === 'spelare') ? v0 : 'sasong';
@@ -674,7 +674,7 @@ function route() {
 const go = (id) => { sel = id; location.hash = T + '-m' + id; };
 document.querySelectorAll('nav.tabs button').forEach((b) => b.addEventListener('click', () => { location.hash = T + '-' + (b.dataset.v === 'match' ? 'm' + sel : b.dataset.v); }));
 $('.sw').addEventListener('click', (e) => { const b = e.target.closest('button[data-t]'); if (b && b.dataset.t !== T) { sel = null; location.hash = b.dataset.t + '-' + (curView === 'match' ? 'match' : curView); } });
-$('#sea').addEventListener('click', (e) => { const b = e.target.closest('button[data-s]'); if (!b || b.dataset.s === S[0]) return; const s = SEASONS.find(([x]) => x === b.dataset.s); sel = null; location.hash = s[1][0][0] + '-' + (curView === 'match' ? 'match' : curView); });
+$('#sea').addEventListener('click', (e) => { const b = e.target.closest('button[data-s]'); if (!b || b.dataset.s === S[0]) return; const s = SEASONS.find(([x]) => x === b.dataset.s); sel = null; location.hash = (s[4] || s[1][0][0]) + '-' + (curView === 'match' ? 'match' : curView); });
 $('#sel').addEventListener('change', (e) => go(e.target.value));
 document.addEventListener('click', (e) => { const t = e.target.closest('[data-m]'); if (t) go(t.dataset.m); });
 document.addEventListener('keydown', (e) => { const t = e.target.closest && e.target.closest('.run'); if (t && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); go(t.dataset.m); } });
