@@ -372,7 +372,7 @@ const TI = (t) => { if (ALLA[t]) return {n: 'Alla', b: 'Alla', c: 'r', full: ALL
 const seasonOf = (t) => ALLA[t] || SEASONS.find(([, ts]) => ts.some(([k]) => k === t)) || SEASONS[0];
 function buildSeason() {
   $('#sea').innerHTML = SEASONS.map(([s]) => `<button data-s="${esc(s)}" aria-pressed="${s === S[0]}">${esc(s)}</button>`).join('');
-  $('.sw').innerHTML = S[1].concat(S[4] ? [[S[4], 'Alla']] : []).map(([k, n]) => `<button data-t="${k}" aria-pressed="${k === T}">${esc(n)}</button>`).join('');
+  $('.sw').innerHTML = (S[4] ? [[S[4], 'Alla']] : []).concat(S[1]).map(([k, n]) => `<button data-t="${k}" aria-pressed="${k === T}">${esc(n)}</button>`).join('');
   $('.sw').hidden = S[1].length < 2;
   $('.seg').innerHTML = (S[1].length > 1 ? [['bada', 'Alla']] : []).concat(S[1].map(([k, n]) => [k, n])).map(([k, n]) => `<button data-f="${k}" aria-pressed="${k === spF}">${esc(n)}</button>`).join('');
   $('.seg').style.display = S[1].length < 2 ? 'none' : '';
@@ -404,7 +404,7 @@ function renderSvitbet() {
   $('#sbl').innerHTML = st.slice().reverse().map((x) => `<button class="sbr" data-m="${esc(x.m.match_id)}"><span>${esc(x.m.match)}<small class="${x.m.diff > 0 ? 'pos' : 'neg'}">${x.m.diff > 0 ? 'Vinst' : 'Förlust'} ${x.m.hogsbo}–${x.m.mot}</small></span><span class="bb"><div><i style="width:${x.h / mx * 70}%;background:var(--red)"></i>${x.h} p${x.hn ? ` (${x.hn} st)` : ''}</div><div><i style="width:${x.o / mx * 70}%;background:var(--opp)"></i>${x.o} p${x.on ? ` (${x.on} st)` : ''}</div></span><span class="o ${x.rest > 0 ? 'pos' : x.rest < 0 ? 'neg' : ''}">${esc(sgn(x.rest))}<small>övrigt spel</small></span></button>`).join('');
 }
 function renderGrans() {
-  const G = [6, 8, 10, 12], TS = S[1].concat(S[4] ? [[S[4], 'Alla']] : []);
+  const G = [6, 8, 10, 12], TS = (S[4] ? [[S[4], 'Alla']] : []).concat(S[1]);
   const calc = (X, b) => {
     const rs = X.sviter_alla.filter((r) => r.poang >= b);
     const h = rs.filter((r) => r.hogsbo_svit).reduce((a, r) => a + r.poang, 0), o = rs.filter((r) => !r.hogsbo_svit).reduce((a, r) => a + r.poang, 0);
