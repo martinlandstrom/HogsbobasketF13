@@ -225,8 +225,21 @@ th[aria-sort=descending] button::after{content:" ▾"}th[aria-sort=ascending] bu
       <th class="l" data-k="namn"><button>Spelare</button></th><th class="l" data-k="lagsort"><button>Lag</button></th><th data-k="matcher"><button>Matcher</button></th><th data-k="poang"><button>Poäng</button></th><th data-k="snitt" aria-sort="descending"><button>Snitt</button></th><th data-k="p1"><button>1p</button></th><th data-k="p2"><button>2p</button></th><th data-k="p3"><button>3p</button></th><th data-k="fouls"><button>Fouls</button></th><th data-k="fouls_snitt"><button>Fouls/m</button></th><th data-k="basta"><button>Bästa</button></th>
     </tr></thead><tbody></tbody></table></div>
     <p class="note" style="margin-top:8px">1p = straffkast i mål, 2p = tvåpoängare, 3p = trepoängare. Missade skott registreras inte i Profixio. Lag visar i vilka lag spelaren spelat och hur många matcher (<span id="lgkey">R = röd, V = vit, Re = Region</span>). Tryck på en spelare för att se hennes matcher.</p></div>
+  <div class="card" id="spx" style="margin-top:16px"><h2>Spelarna i olika lägen</h2>
+    <p class="note" id="spxlead"></p>
+    <div class="scroll"><table class="sticky" id="spxt"><thead><tr>
+      <th class="l" data-k="namn"><button>Spelare</button></th><th data-k="andel" aria-sort="descending"><button>Andel</button></th><th data-k="fore"><button>Före oss</button></th><th data-k="efter"><button>Efter oss</button></th><th data-k="jamn"><button>Jämna</button></th><th data-k="vinst"><button>Stora V</button></th><th data-k="forlust"><button>Stora F</button></th><th data-k="m6"><button>6+</button></th><th data-k="m10"><button>10+</button></th><th data-k="form"><button>Senaste 5</button></th>
+    </tr></thead><tbody></tbody></table></div>
+    <details><summary>Så läser du tabellen</summary><ul>
+      <li>Andel: hur stor del av lagets poäng spelaren gjort i de matcher hon spelat.</li>
+      <li>Före oss och Efter oss: snitt poäng per match mot lag som ligger före respektive efter Högsbo i serietabellen. Tabellen är den senaste från Profixio (höst- och vårmatcher räknas mot sin egen tabell), så placeringen kan ändras under säsongen.</li>
+      <li>Jämna: matcher som avgjordes med högst 10 poäng. Stora V och Stora F: vinster och förluster med mer än 10 poäng. Snitt poäng per match.</li>
+      <li>Antal matcher står inom parentes. Ett snitt på en eller två matcher säger lite.</li>
+      <li>6+ och 10+: antal matcher med minst 6 respektive 10 poäng.</li>
+      <li>Senaste 5: snitt i de fem senaste matcherna. Pilen visar om det är minst 1 poäng över eller under spelarens snitt för säsongen.</li>
+    </ul></details></div>
   <div class="card" id="spd" style="margin-top:16px" hidden>
-    <h2 id="spdn"></h2><p class="note" id="spds"></p>
+    <h2 id="spdn"></h2><p class="note" id="spds"></p><div id="spx2" style="margin:6px 0 12px"></div>
     <label class="pick" style="margin:8px 0 12px">Välj match<select id="spsel"></select></label>
     <div id="spmatch"></div>
     <h3 style="margin:18px 0 6px;font-size:19px;text-transform:uppercase">Alla matcher</h3>
@@ -481,7 +494,7 @@ function renderSpd() {
   box.hidden = false;
   const lag = (t) => TI(t).n;
   const tot = g.reduce((a, r) => a + r.poang, 0);
-  $('#spdn').textContent = spSel;
+  $('#spdn').textContent = spSel; spdExtra(g);
   $('#spds').textContent = `${g.length} matcher, ${tot} poäng, snitt ${f1(Math.round(tot / g.length * 10) / 10)}.`;
   if (!g.some((r) => r.t + r.match_id === spM)) spM = g[0].t + g[0].match_id;
   $('#spsel').innerHTML = g.map((r) => `<option value="${esc(r.t + r.match_id)}">${esc(r.m.match)} (${lag(r.t)}, ${r.m.hogsbo}–${r.m.mot})</option>`).join('');
@@ -498,8 +511,61 @@ function spRows() {
   }));
   return Object.values(acc).map((a) => ({...a, snitt: Math.round(a.poang / a.matcher * 10) / 10, fouls_snitt: Math.round(a.fouls / a.matcher * 10) / 10, lagsort: SK().reduce((s, k, i) => s + (a[k] ? 2 ** (9 - i) : 0), 0)}));
 }
+// ---- Ledare fördjupning (patch_spelare_djup) ----
+const r1 = (v) => Math.round(v * 10) / 10;
+function spCtx() {
+  const info = {};
+  SK().filter((t) => spF === 'bada' || spF === t).forEach((t) => {
+    const X = ALL[t], TB = X.tabeller || [{serie: X.serie, rows: X.tabell}];
+    X.matcher.forEach((m) => {
+      const tb = TB.find((x) => x.serie === m.serie) || TB[TB.length - 1];
+      const o = tb.rows.find((r) => r.lag === m.motstandare) || tb.rows.find((r) => r.kort === m.motstandare_kort);
+      const me = tb.rows.find((r) => r.lag === X.team);
+      info[t + m.match_id] = {m, t, fore: o && me ? o.plats < me.plats : null, typ: Math.abs(m.diff) <= 10 ? 'jamn' : m.diff > 0 ? 'vinst' : 'forlust'};
+    });
+  });
+  return info;
+}
+let sxK = 'andel', sxD = -1;
+function spXRows(I) {
+  const acc = {};
+  SK().filter((t) => spF === 'bada' || spF === t).forEach((t) => ALL[t].spelare_match.filter((r) => r.hogsbo).forEach((r) => {
+    const x = I[t + r.match_id]; if (!x) return;
+    const a = acc[r.namn] || (acc[r.namn] = {namn: r.namn, g: [], tp: 0});
+    a.g.push({p: r.poang, d: x.m.datum + x.m.tid, fore: x.fore, typ: x.typ}); a.tp += x.m.hogsbo;
+  }));
+  const av = (arr) => arr.length ? {v: r1(arr.reduce((s, x) => s + x.p, 0) / arr.length), n: arr.length} : null;
+  return Object.values(acc).map((a) => {
+    const sum = a.g.reduce((s, x) => s + x.p, 0), g = a.g.slice().sort((x, y) => x.d.localeCompare(y.d)), snitt = sum / g.length;
+    const form = av(g.slice(-5));
+    return {namn: a.namn, n: g.length, andel: a.tp ? Math.round(100 * sum / a.tp) : 0, fore: av(g.filter((x) => x.fore === true)), efter: av(g.filter((x) => x.fore === false)),
+      jamn: av(g.filter((x) => x.typ === 'jamn')), vinst: av(g.filter((x) => x.typ === 'vinst')), forlust: av(g.filter((x) => x.typ === 'forlust')),
+      m6: g.filter((x) => x.p >= 6).length, m10: g.filter((x) => x.p >= 10).length, form, fd: g.length > 5 ? form.v - snitt : 0};
+  });
+}
+function renderSpX() {
+  const I = spCtx(), M = Object.values(I), c = (f) => M.filter(f).length;
+  $('#spxlead').textContent = `${M.length} matcher: ${c((x) => x.fore === true)} mot lag före Högsbo i tabellen och ${c((x) => x.fore === false)} mot lag efter. ${c((x) => x.typ === 'jamn')} jämna matcher, ${c((x) => x.typ === 'vinst')} stora vinster och ${c((x) => x.typ === 'forlust')} stora förluster. Tryck på en rubrik för att sortera och på en spelare för att se hennes matcher.`;
+  const val = (r) => { const v = r[sxK]; return v && typeof v === 'object' ? v.v : (v ?? -1); };
+  const rows = spXRows(I).sort((a, b) => sxK === 'namn' ? sxD * a.namn.localeCompare(b.namn, 'sv') : (sxD * (val(a) - val(b)) || a.namn.localeCompare(b.namn, 'sv')));
+  const cell = (x) => x ? `${esc(f1(x.v))}<small style="color:var(--mut)"> (${x.n})</small>` : '–';
+  $('#spxt tbody').innerHTML = rows.map((r) => `<tr data-p="${esc(r.namn)}" class="${r.namn === spSel ? 'on' : ''}" style="cursor:pointer"><td class="l">${esc(r.namn)}</td><td class="s">${r.andel} %</td><td>${cell(r.fore)}</td><td>${cell(r.efter)}</td><td>${cell(r.jamn)}</td><td>${cell(r.vinst)}</td><td>${cell(r.forlust)}</td><td>${r.m6}</td><td>${r.m10}</td><td>${cell(r.form)}${Math.abs(r.fd) >= 1 ? ` <span class="${r.fd > 0 ? 'pos' : 'neg'}">${r.fd > 0 ? '▲' : '▼'}</span>` : ''}</td></tr>`).join('');
+  document.querySelectorAll('#spxt th').forEach((th) => { if (th.dataset.k === sxK) th.setAttribute('aria-sort', sxD > 0 ? 'ascending' : 'descending'); else th.removeAttribute('aria-sort'); });
+}
+document.querySelectorAll('#spxt th').forEach((th) => th.addEventListener('click', () => { const k = th.dataset.k; if (sxK === k) sxD *= -1; else { sxK = k; sxD = k === 'namn' ? 1 : -1; } renderSpX(); }));
+$('#spxt tbody').addEventListener('click', (e) => { const tr = e.target.closest('tr[data-p]'); if (!tr) return; spSel = tr.dataset.p; spM = null; renderSpelare(); renderSpd(); $('#spd').scrollIntoView({behavior: 'smooth', block: 'start'}); });
+function spdExtra(g) {
+  const I = spCtx(), tot = g.reduce((s, r) => s + r.poang, 0), tp = g.reduce((s, r) => s + r.m.hogsbo, 0);
+  const per = SK().filter((t) => spF === 'bada' || spF === t).map((t) => { const x = g.filter((r) => r.t === t); return x.length ? `${TI(t).n} ${f1(r1(x.reduce((s, r) => s + r.poang, 0) / x.length))} (${x.length})` : ''; }).filter(Boolean);
+  const fq = [1, 2, 3, 4].map((q) => g.reduce((s, r) => s + r['f_q' + q], 0));
+  const best = g.slice().sort((a, b) => b.poang - a.poang)[0];
+  const items = [['Andel av lagets poäng', (tp ? Math.round(100 * tot / tp) : 0) + ' %'], ['Bästa match', best ? `${best.poang} p` : '–'], ['Fouls Q1 till Q4', fq.join(' ')]];
+  if (per.length > 1) items.splice(1, 0, ['Snitt per lag', per.join(' · ')]);
+  $('#spx2').innerHTML = `<dl class="pm">${items.map(([k, v]) => `<div><dt>${k}</dt><dd style="font-size:${String(v).length > 12 ? 18 : 30}px">${esc(v)}</dd></div>`).join('')}</dl>`;
+}
 function renderSpelare() {
   if (!ledOpen) return;
+  renderSpX();
   const rows = spRows().sort((a, b) => spK === 'namn' ? spD * a.namn.localeCompare(b.namn, 'sv') : (spD * (a[spK] - b[spK]) || b.snitt - a.snitt || b.poang - a.poang || a.namn.localeCompare(b.namn, 'sv')));
   const lagTxt = (spF === 'bada' ? S[2] : TI(spF).full) + ', säsongen ' + S[0];
   $('#splead').innerHTML = `<b>${rows.length}</b> spelare i ${lagTxt}`;
