@@ -214,12 +214,12 @@ th[aria-sort=descending] button::after{content:" ▾"}th[aria-sort=ascending] bu
 .pm div{border-left:3px solid var(--red);padding-left:8px}.pm dt{color:var(--mut);font-size:13px}.pm dd{margin:0;font-family:var(--hd);font-size:30px;line-height:1.1}
 </style>
 <section id="v-spelare" hidden>
-  <div class="card" id="ledlock" style="max-width:520px"><h2>Ledare</h2><p class="note">Spelarstatistik för ledarna. Skriv lösenordet för att öppna.</p><form id="ledform" class="pick" style="margin:0"><input id="ledpw" type="password" autocomplete="current-password" aria-label="Lösenord" style="min-height:44px;font-size:16px;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)"><button type="submit" style="min-height:44px;border:0;border-radius:8px;background:var(--red);color:#fff;font-family:var(--hd);font-weight:700;font-size:18px;text-transform:uppercase;cursor:pointer">Öppna</button></form><p class="note" id="ledfel" style="color:var(--bad);margin-top:8px" hidden>Fel lösenord.</p></div>
+  <div class="card" id="ledlock" style="max-width:520px"><h2>Ledare</h2><p class="note">Skriv lösenordet för att öppna.</p><form id="ledform" class="pick" style="margin:0"><input id="ledpw" type="password" autocomplete="current-password" aria-label="Lösenord" style="min-height:44px;font-size:16px;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)"><button type="submit" style="min-height:44px;border:0;border-radius:8px;background:var(--red);color:#fff;font-family:var(--hd);font-weight:700;font-size:18px;text-transform:uppercase;cursor:pointer">Öppna</button></form><p class="note" id="ledfel" style="color:var(--bad);margin-top:8px" hidden>Fel lösenord.</p></div>
   <div id="ledbody" hidden>
   <p class="lead" id="splead"></p>
   <p class="sub" id="spsub"></p>
   <div class="seg" role="group" aria-label="Visa lag"></div>
-  <div class="card"><p class="note">Snitt räknas på matcher där spelaren stod i laguppställningen. Tryck på en rubrik för att sortera.</p>
+  <div class="card"><h2>Spelarstatistik</h2><p class="note">Snitt räknas på matcher där spelaren stod i laguppställningen. Tryck på en rubrik för att sortera.</p>
     <div class="scroll"><table class="sticky" id="sp"><thead><tr>
       <th class="l" data-k="namn"><button>Spelare</button></th><th class="l" data-k="lagsort"><button>Lag</button></th><th data-k="matcher"><button>Matcher</button></th><th data-k="poang"><button>Poäng</button></th><th data-k="snitt" aria-sort="descending"><button>Snitt</button></th><th data-k="p1"><button>1p</button></th><th data-k="p2"><button>2p</button></th><th data-k="p3"><button>3p</button></th><th data-k="fouls"><button>Fouls</button></th><th data-k="fouls_snitt"><button>Fouls/m</button></th><th data-k="basta"><button>Bästa</button></th>
     </tr></thead><tbody></tbody></table></div>
