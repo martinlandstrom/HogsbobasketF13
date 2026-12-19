@@ -491,13 +491,21 @@ async function ledUnlock(pw, quiet) {
     const k = await crypto.subtle.deriveKey({name: 'PBKDF2', salt: u(LED.s), iterations: 250000, hash: 'SHA-256'}, base, {name: 'AES-GCM', length: 256}, false, ['decrypt']);
     await crypto.subtle.decrypt({name: 'AES-GCM', iv: u(LED.iv)}, k, u(LED.ct));
     ledOpen = true;
-    try { sessionStorage.setItem('ledpw', pw); } catch (e) {}
+    ledSeen = Date.now(); $('#ledpw').value = '';
     $('#ledlock').hidden = true; $('#ledbody').hidden = false; renderSpelare(); renderSpd();
   } catch (e) { if (!quiet) { $('#ledfel').hidden = false; $('#ledpw').select(); } }
 }
 $('#ledform').addEventListener('submit', (e) => { e.preventDefault(); $('#ledfel').hidden = true; ledUnlock($('#ledpw').value); });
-$('#ledut').addEventListener('click', () => { try { sessionStorage.removeItem('ledpw'); } catch (e) {} location.reload(); });
-try { const p = sessionStorage.getItem('ledpw'); if (p) ledUnlock(p, true); } catch (e) {}
+function ledLock() {
+  ledOpen = false; $('#ledbody').hidden = true; $('#ledlock').hidden = false; $('#ledfel').hidden = true; $('#ledpw').value = '';
+  ['#sp tbody', '#spxt tbody', '#spqt tbody', '#spdevg'].forEach((s) => { const el = $(s); if (el) el.innerHTML = ''; }); $('#spd').hidden = true;
+}
+$('#ledut').addEventListener('click', ledLock);
+const LED_IDLE = 15 * 60 * 1000; let ledSeen = Date.now();
+['pointerdown', 'keydown', 'scroll', 'touchstart'].forEach((ev) => addEventListener(ev, () => { if (ledOpen && Date.now() - ledSeen > LED_IDLE) ledLock(); else ledSeen = Date.now(); }, {passive: true, capture: true}));
+const ledCheck = () => { if (ledOpen && Date.now() - ledSeen > LED_IDLE) ledLock(); };
+setInterval(ledCheck, 30000); document.addEventListener('visibilitychange', ledCheck); addEventListener('pageshow', ledCheck);
+try { sessionStorage.removeItem('ledpw'); } catch (e) {}
 function spGames(namn) {
   const out = [];
   SK().filter((t) => spF === 'bada' || spF === t).forEach((t) => ALL[t].spelare_match.filter((r) => r.hogsbo && r.namn === namn).forEach((r) => {
