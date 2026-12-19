@@ -30,7 +30,7 @@ button,select{font:inherit;color:inherit}
 <style>
 .top{background:var(--dark);color:#fff;border-bottom:5px solid var(--red)}
 .brand{display:flex;align-items:center;gap:14px;padding:16px 0 10px}
-#sea{display:flex;gap:6px;padding-top:12px}#sea button{border:1px solid rgba(255,255,255,.35);background:none;color:#fff;font-family:var(--hd);font-weight:700;font-size:16px;padding:4px 14px;min-height:36px;border-radius:999px;cursor:pointer;opacity:.75}#sea button[aria-pressed=true]{background:var(--red);border-color:var(--red);opacity:1}
+#sea{display:flex;gap:6px;padding-top:12px}#sea .ledbtn{margin-left:auto}#sea .ledbtn[aria-selected=true]{background:#fff;color:var(--dark);border-color:#fff;opacity:1}#sea button{border:1px solid rgba(255,255,255,.35);background:none;color:#fff;font-family:var(--hd);font-weight:700;font-size:16px;padding:4px 14px;min-height:36px;border-radius:999px;cursor:pointer;opacity:.75}#sea button[aria-pressed=true]{background:var(--red);border-color:var(--red);opacity:1}
 .brand img{width:56px;height:auto;flex:none}
 .brand>div:first-of-type{flex:1}
 .sw{display:flex;background:rgba(0,0,0,.25);border-radius:999px;padding:4px;flex:none}
@@ -57,7 +57,6 @@ nav.tabs button[aria-selected=true]{opacity:1;border-bottom-color:#fff}
 <nav class="tabs"><div class="wrap" role="tablist">
   <button id="t-sasong" role="tab" aria-selected="true" data-v="sasong">Säsong</button>
   <button id="t-match" role="tab" aria-selected="false" data-v="match">Match</button>
-  <button id="t-spelare" role="tab" aria-selected="false" data-v="spelare">Ledare</button>
   <button id="t-tabell" role="tab" aria-selected="false" data-v="tabell">Tabell</button>
   <button id="t-djup" role="tab" aria-selected="false" data-v="djup">Analys</button>
 </div></nav>
@@ -400,7 +399,7 @@ const SK = () => S[1].map(([k]) => k);
 const TI = (t) => { if (ALLA[t]) return {n: 'Alla', b: 'Alla', c: 'r', full: ALLA[t][2]}; const x = SEASONS.flatMap(([, ts]) => ts).find(([k]) => k === t) || [t, t, t, 'v', t]; return {n: x[1], b: x[2], c: x[3], full: x[4]}; };
 const seasonOf = (t) => ALLA[t] || SEASONS.find(([, ts]) => ts.some(([k]) => k === t)) || SEASONS[0];
 function buildSeason() {
-  $('#sea').innerHTML = SEASONS.map(([s]) => `<button data-s="${esc(s)}" aria-pressed="${s === S[0]}">${esc(s)}</button>`).join('');
+  $('#sea').innerHTML = SEASONS.map(([s]) => `<button data-s="${esc(s)}" aria-pressed="${s === S[0]}">${esc(s)}</button>`).join('') + `<button id="t-spelare" class="ledbtn" aria-selected="${curView === 'spelare'}">Ledare</button>`;
   $('.sw').innerHTML = (S[4] ? [[S[4], 'Alla']] : []).concat(S[1]).map(([k, n]) => `<button data-t="${k}" aria-pressed="${k === T}">${esc(n)}</button>`).join('');
   $('.sw').hidden = S[1].length < 2;
   $('.seg').innerHTML = (S[1].length > 1 ? [['bada', 'Alla']] : []).concat(S[1].map(([k, n]) => [k, n])).map(([k, n]) => `<button data-f="${k}" aria-pressed="${k === spF}">${esc(n)}</button>`).join('');
@@ -792,6 +791,7 @@ function route() {
 const go = (id) => { sel = id; location.hash = T + '-m' + id; };
 document.querySelectorAll('nav.tabs button').forEach((b) => b.addEventListener('click', () => { location.hash = T + '-' + (b.dataset.v === 'match' ? 'm' + sel : b.dataset.v); }));
 $('.sw').addEventListener('click', (e) => { const b = e.target.closest('button[data-t]'); if (b && b.dataset.t !== T) { sel = null; location.hash = b.dataset.t + '-' + (curView === 'match' ? 'match' : curView); } });
+$('#sea').addEventListener('click', (e) => { if (e.target.closest('#t-spelare')) location.hash = T + '-spelare'; });
 $('#sea').addEventListener('click', (e) => { const b = e.target.closest('button[data-s]'); if (!b || b.dataset.s === S[0]) return; const s = SEASONS.find(([x]) => x === b.dataset.s); sel = null; location.hash = (s[4] || s[1][0][0]) + '-' + (curView === 'match' ? 'match' : curView); });
 $('#sel').addEventListener('change', (e) => go(e.target.value));
 document.addEventListener('click', (e) => { const t = e.target.closest('[data-m]'); if (t) go(t.dataset.m); });
