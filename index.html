@@ -145,6 +145,16 @@ th[aria-sort=descending] button::after{content:" ▾"}th[aria-sort=ascending] bu
 </section>
 
 <style>
+.dev{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px;margin:8px 0 4px}
+.dev>div{border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.dev h4{margin:0 0 6px;font-size:14px;font-weight:700}
+.dev .r{display:grid;grid-template-columns:44px minmax(0,1fr);gap:8px;align-items:center;font-size:13px;color:var(--mut);margin:3px 0}
+.dev .b{display:flex;align-items:center;gap:6px;white-space:nowrap}
+.dev .b i{display:block;height:14px;border-radius:3px;min-width:2px;background:var(--opp)}
+.dev .r.cur .b i{background:var(--red)}.dev .r.cur{color:var(--ink);font-weight:700}
+.dev .ch{font-size:12px;margin-top:4px}
+</style>
+<style>
 .pick{display:flex;flex-direction:column;gap:6px;margin-bottom:14px;font-weight:700}
 .pick select{min-height:44px;font-size:16px;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--card);max-width:520px}
 .sb{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:end;gap:8px;text-align:center;font-family:var(--hd);text-transform:uppercase}
@@ -250,7 +260,7 @@ th[aria-sort=descending] button::after{content:" ▾"}th[aria-sort=ascending] bu
       <li>Allt räknas ur Profixios matchloggar, där varje korg har en spelare.</li>
     </ul></details></div>
   <div class="card" id="spd" style="margin-top:16px" hidden>
-    <h2 id="spdn"></h2><p class="note" id="spds"></p><div id="spx2" style="margin:6px 0 12px"></div>
+    <h2 id="spdn"></h2><p class="note" id="spds"></p><div id="spx2" style="margin:6px 0 12px"></div><div id="spdev"><h3 style="margin:18px 0 2px;font-size:19px;text-transform:uppercase">Utveckling mellan säsonger</h3><p class="note" id="spdevn"></p><div class="dev" id="spdevg"></div></div>
     <label class="pick" style="margin:8px 0 12px">Välj match<select id="spsel"></select></label>
     <div id="spmatch"></div>
     <h3 style="margin:18px 0 6px;font-size:19px;text-transform:uppercase">Alla matcher</h3>
@@ -505,7 +515,7 @@ function renderSpd() {
   box.hidden = false;
   const lag = (t) => TI(t).n;
   const tot = g.reduce((a, r) => a + r.poang, 0);
-  $('#spdn').textContent = spSel; spdExtra(g);
+  $('#spdn').textContent = spSel; spdExtra(g); renderDev(spSel);
   $('#spds').textContent = `${g.length} matcher, ${tot} poäng, snitt ${f1(Math.round(tot / g.length * 10) / 10)}.`;
   if (!g.some((r) => r.t + r.match_id === spM)) spM = g[0].t + g[0].match_id;
   $('#spsel').innerHTML = g.map((r) => `<option value="${esc(r.t + r.match_id)}">${esc(r.m.match)} (${lag(r.t)}, ${r.m.hogsbo}–${r.m.mot})</option>`).join('');
@@ -593,6 +603,45 @@ function renderSpQ() {
 }
 document.querySelectorAll('#spqt th').forEach((th) => th.addEventListener('click', () => { const k = th.dataset.k; if (sqK === k) sqD *= -1; else { sqK = k; sqD = k === 'namn' ? 1 : -1; } renderSpQ(); }));
 $('#spqt tbody').addEventListener('click', (e) => { const tr = e.target.closest('tr[data-p]'); if (!tr) return; spSel = tr.dataset.p; spM = null; renderSpelare(); renderSpd(); $('#spd').scrollIntoView({behavior: 'smooth', block: 'start'}); });
+// ---- Ledare utveckling (patch_spelare_utv) ----
+function devStats(namn) {
+  return SEASONS.slice().reverse().map((s) => {
+    const ks = s[1].map(([k]) => k), G = [];
+    ks.forEach((t) => {
+      const X = ALL[t], TB = X.tabeller || [{serie: X.serie, rows: X.tabell}];
+      X.spelare_match.filter((r) => r.hogsbo && r.namn === namn).forEach((r) => {
+        const m = X.matcher.find((x) => x.match_id === r.match_id); if (!m) return;
+        const tb = TB.find((x) => x.serie === m.serie) || TB[TB.length - 1];
+        const o = tb.rows.find((x) => x.lag === m.motstandare) || tb.rows.find((x) => x.kort === m.motstandare_kort), me = tb.rows.find((x) => x.lag === X.team);
+        G.push({r, m, t, fore: o && me ? o.plats < me.plats : null});
+      });
+    });
+    const n = G.length, sum = (f) => G.reduce((a, x) => a + f(x), 0), P = sum((x) => x.r.poang), fo = G.filter((x) => x.fore === true);
+    return {s: s[0], n, lag: [...new Set(G.map((x) => TI(x.t).n))].join(', '), v: n ? {
+      ppm: P / n, andel: 100 * P / Math.max(1, sum((x) => x.m.hogsbo)),
+      fore: fo.length ? fo.reduce((a, x) => a + x.r.poang, 0) / fo.length : null, nfore: fo.length,
+      svit: P ? 100 * sum((x) => x.r.pq ? x.r.pq[4] : 0) / P : null,
+      bryt: 10 * sum((x) => x.r.pq ? x.r.pq[5] : 0) / n,
+      m6: 100 * G.filter((x) => x.r.poang >= 6).length / n,
+      fouls: sum((x) => x.r.fouls) / n} : null};
+  });
+}
+function renderDev(namn) {
+  const D2 = devStats(namn), played = D2.filter((x) => x.n);
+  $('#spdev').hidden = played.length < 2;
+  if (played.length < 2) return;
+  $('#spdevn').textContent = 'Alla lag varje säsong, oavsett vilket lag som är valt ovan. ' + D2.map((x) => x.n ? `${x.s}: ${x.n} matcher (${x.lag})` : `${x.s}: spelade inte`).join(' · ') + '.';
+  const M = [['ppm', 'Poäng per match', (v) => f1(Math.round(v * 10) / 10)], ['andel', 'Andel av lagets poäng', (v) => Math.round(v) + ' %'],
+    ['fore', 'Poäng per match mot lag före oss', (v) => f1(Math.round(v * 10) / 10)], ['m6', 'Matcher med 6+ poäng', (v) => Math.round(v) + ' %'],
+    ['svit', 'Andel av poängen i stora sviter', (v) => Math.round(v) + ' %'], ['bryt', 'Bryter motståndarsviter, per 10 matcher', (v) => f1(Math.round(v * 10) / 10)],
+    ['fouls', 'Fouls per match', (v) => f1(Math.round(v * 10) / 10), true]];
+  $('#spdevg').innerHTML = M.map(([k, l, fm, lower]) => {
+    const vals = D2.map((x) => x.v ? x.v[k] : null), mx = Math.max(1e-9, ...vals.filter((v) => v != null));
+    const pv = played.map((x) => x.v[k]).filter((v) => v != null), d = pv.length > 1 ? pv[pv.length - 1] - pv[pv.length - 2] : 0;
+    const good = lower ? d < 0 : d > 0, sig = Math.abs(d) >= (k === 'andel' || k === 'm6' || k === 'svit' ? 3 : 0.5);
+    return `<div><h4>${l}</h4>${D2.map((x, i) => `<div class="r ${i === D2.length - 1 ? 'cur' : ''}"><span>${esc(x.s.replace('20', '').replace('/20', '/'))}</span><span class="b">${vals[i] == null ? '<span>–</span>' : `<i style="width:${vals[i] / mx * 75}%"></i>${esc(fm(vals[i]))}${k === 'fore' ? `<small> (${x.v.nfore})</small>` : ''}`}</span></div>`).join('')}${sig ? `<div class="ch ${good ? 'pos' : 'neg'}">${d > 0 ? '▲ Upp' : '▼ Ned'} mot säsongen innan</div>` : ''}</div>`;
+  }).join('');
+}
 function renderSpelare() {
   if (!ledOpen) return;
   renderSpX(); renderSpQ();
