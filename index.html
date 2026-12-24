@@ -642,10 +642,11 @@ function devStats(namn) {
         G.push({r, m, t, fore: o && me ? o.plats < me.plats : null});
       });
     });
-    const n = G.length, sum = (f) => G.reduce((a, x) => a + f(x), 0), P = sum((x) => x.r.poang), fo = G.filter((x) => x.fore === true);
+    const n = G.length, sum = (f) => G.reduce((a, x) => a + f(x), 0), P = sum((x) => x.r.poang), fo = G.filter((x) => x.fore === true), ef = G.filter((x) => x.fore === false);
     return {s: s[0], n, lag: [...new Set(G.map((x) => TI(x.t).n))].join(', '), v: n ? {
       ppm: P / n, andel: 100 * P / Math.max(1, sum((x) => x.m.hogsbo)),
       fore: fo.length ? fo.reduce((a, x) => a + x.r.poang, 0) / fo.length : null, nfore: fo.length,
+      efter: ef.length ? ef.reduce((a, x) => a + x.r.poang, 0) / ef.length : null, nefter: ef.length,
       svit: P ? 100 * sum((x) => x.r.pq ? x.r.pq[4] : 0) / P : null,
       bryt: 10 * sum((x) => x.r.pq ? x.r.pq[5] : 0) / n,
       m6: 100 * G.filter((x) => x.r.poang >= 6).length / n,
@@ -656,16 +657,16 @@ function renderDev(namn) {
   const D2 = devStats(namn), played = D2.filter((x) => x.n);
   $('#spdev').hidden = played.length < 2;
   if (played.length < 2) return;
-  $('#spdevn').textContent = 'Alla lag varje säsong, oavsett vilket lag som är valt ovan. ' + D2.map((x) => x.n ? `${x.s}: ${x.n} matcher (${x.lag})` : `${x.s}: spelade inte`).join(' · ') + '.';
+  $('#spdevn').textContent = 'Alla lag varje säsong, oavsett vilket lag som är valt ovan. ' + D2.map((x) => x.n ? `${x.s}: ${x.n} matcher (${x.lag})` : `${x.s}: spelade inte`).join(' · ') + '. Före och efter oss gäller sluttabellen i varje serie, för pågående säsong den senast hämtade tabellen. Antal matcher inom parentes.';
   const M = [['ppm', 'Poäng per match', (v) => f1(Math.round(v * 10) / 10)], ['andel', 'Andel av lagets poäng', (v) => Math.round(v) + ' %'],
-    ['fore', 'Poäng per match mot lag före oss', (v) => f1(Math.round(v * 10) / 10)], ['m6', 'Matcher med 6+ poäng', (v) => Math.round(v) + ' %'],
+    ['fore', 'Poäng per match mot lag före oss', (v) => f1(Math.round(v * 10) / 10)], ['efter', 'Poäng per match mot lag efter oss', (v) => f1(Math.round(v * 10) / 10)], ['m6', 'Matcher med 6+ poäng', (v) => Math.round(v) + ' %'],
     ['svit', 'Andel av poängen i stora sviter', (v) => Math.round(v) + ' %'], ['bryt', 'Bryter motståndarsviter, per 10 matcher', (v) => f1(Math.round(v * 10) / 10)],
     ['fouls', 'Fouls per match', (v) => f1(Math.round(v * 10) / 10), true]];
   $('#spdevg').innerHTML = M.map(([k, l, fm, lower]) => {
     const vals = D2.map((x) => x.v ? x.v[k] : null), mx = Math.max(1e-9, ...vals.filter((v) => v != null));
     const pv = played.map((x) => x.v[k]).filter((v) => v != null), d = pv.length > 1 ? pv[pv.length - 1] - pv[pv.length - 2] : 0;
     const good = lower ? d < 0 : d > 0, sig = Math.abs(d) >= (k === 'andel' || k === 'm6' || k === 'svit' ? 3 : 0.5);
-    return `<div><h4>${l}</h4>${D2.map((x, i) => `<div class="r ${i === D2.length - 1 ? 'cur' : ''}"><span>${esc(x.s.replace('20', '').replace('/20', '/'))}</span><span class="b">${vals[i] == null ? '<span>–</span>' : `<i style="width:${vals[i] / mx * 75}%"></i>${esc(fm(vals[i]))}${k === 'fore' ? `<small> (${x.v.nfore})</small>` : ''}`}</span></div>`).join('')}${sig ? `<div class="ch ${good ? 'pos' : 'neg'}">${d > 0 ? '▲ Upp' : '▼ Ned'} mot säsongen innan</div>` : ''}</div>`;
+    return `<div><h4>${l}</h4>${D2.map((x, i) => `<div class="r ${i === D2.length - 1 ? 'cur' : ''}"><span>${esc(x.s.replace('20', '').replace('/20', '/'))}</span><span class="b">${vals[i] == null ? '<span>–</span>' : `<i style="width:${vals[i] / mx * 75}%"></i>${esc(fm(vals[i]))}${k === 'fore' || k === 'efter' ? `<small> (${x.v['n' + k]})</small>` : ''}`}</span></div>`).join('')}${sig ? `<div class="ch ${good ? 'pos' : 'neg'}">${d > 0 ? '▲ Upp' : '▼ Ned'} mot säsongen innan</div>` : ''}</div>`;
   }).join('');
 }
 function renderSpelare() {
