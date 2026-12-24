@@ -332,7 +332,7 @@ details p,details li{color:var(--mut);font-size:15px}
 <section id="v-cup" hidden>
   <style>
   #sea{flex-wrap:wrap}
-  #cupy{display:flex;gap:8px;margin:0 0 18px}#cupy a{font-family:var(--hd);font-weight:700;font-size:19px;padding:7px 18px;min-height:44px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);text-decoration:none}#cupy a[aria-current]{background:var(--red);border-color:var(--red);color:#fff}
+  #cupy{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}#cupy a{font-family:var(--hd);font-weight:700;font-size:19px;padding:7px 15px;min-height:44px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);text-decoration:none}#cupy a[aria-current]{background:var(--red);border-color:var(--red);color:#fff}
   .cupm{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.cupm:last-child{border-bottom:0}.cupm small{display:block;color:var(--mut);font-size:13px}.cupm b{font-family:var(--hd);font-size:26px;line-height:1;white-space:nowrap}.cupm .t{font-weight:700;font-variant-numeric:tabular-nums}
   .cupf{display:inline-block;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;padding:2px 9px;border-radius:999px;background:var(--red);color:#fff;margin-bottom:6px}.cupf.g{background:var(--opp);color:light-dark(#141416,#fff)}
   .cupv{display:flex;gap:4px;background:var(--line);border-radius:999px;padding:4px;margin:8px 0 4px}.cupv button{flex:1;border:0;background:none;color:var(--ink);font-family:var(--hd);font-weight:700;font-size:16px;padding:6px 4px;min-height:44px;border-radius:999px;cursor:pointer;white-space:nowrap}.cupv button[aria-pressed=true]{background:var(--red);color:#fff}
@@ -341,9 +341,14 @@ details p,details li{color:var(--mut);font-size:15px}
   #cupt svg{width:100%;height:auto;display:block}#cupt svg text{font-size:11px;fill:var(--mut)}
   .cupd{font-size:19px;margin:16px 0 0}.cupd:first-of-type{margin-top:8px}
   a.cupc{display:block;color:inherit;text-decoration:none}a.cupc strong{display:block;margin-top:6px}a.cupc .go{color:var(--red);font-weight:700;display:block;margin-top:8px}
+  .f-eg{--f:#d42222;--fb:light-dark(#fdecec,#331a1c)}.f-gu13{--f:#1d5fc4;--fb:transparent}.f-bu14{--f:#17783f;--fb:transparent}
+  .schv{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}.schv button{display:flex;align-items:center;gap:7px;border:2px solid var(--line);background:var(--card);color:var(--ink);font-family:var(--hd);font-weight:700;font-size:17px;padding:4px 13px;min-height:44px;border-radius:999px;cursor:pointer}.schv i,.schf i{width:12px;height:12px;border-radius:50%;background:var(--f);flex:none}.schv button[aria-pressed=true]{background:var(--f,var(--ink));border-color:var(--f,var(--ink));color:#fff}.schv button[data-sch=""][aria-pressed=true]{color:var(--card)}.schv button[aria-pressed=true] i{background:#fff}
+  .schf{display:flex;flex-wrap:wrap;gap:4px 16px;margin:0 0 16px;font-size:14px;color:var(--mut)}.schf span{display:inline-flex;align-items:center;gap:6px}
+  .schr{display:grid;grid-template-columns:62px minmax(0,1fr) auto;gap:4px 8px;align-items:center;padding:11px 12px;margin-top:8px;border-left:6px solid var(--f);border-radius:8px;background:var(--fb);box-shadow:inset 0 0 0 1px var(--line);color:inherit;text-decoration:none}.schr .t{font-family:var(--hd);font-weight:700;font-size:23px;line-height:1;font-variant-numeric:tabular-nums}.schr .mi strong{display:block;margin-top:3px;overflow-wrap:anywhere}.schr small{display:block;color:var(--mut);font-size:13px}.schr .sl{display:inline-block;background:var(--f);color:#fff;font-size:12px;font-weight:700;padding:1px 9px;border-radius:999px}.schr .re{font-family:var(--hd);font-size:26px;line-height:1;white-space:nowrap}.schr.mo{border-left-style:dashed}
+  .sam{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;background:#ffd23f;color:#141416;border-radius:6px;padding:4px 12px;margin-top:5px;font-weight:700}.sam b{font-family:var(--hd);font-size:24px;line-height:1.15}
   .cupbk{display:inline-block;color:var(--red);font-weight:700;text-decoration:none;padding:4px 0 12px;min-height:40px}
   </style>
-  <div id="cupy" role="group" aria-label="Välj år"></div>
+  <div id="cupy" role="group" aria-label="Välj schema eller år"></div>
   <p class="lead" id="cuplead"></p><p class="sub" id="cupsub"></p>
   <div id="cupt"></div>
 </section>
@@ -878,6 +883,8 @@ let curView = 'sasong';
 // ---- Lundaspelen (patch_lundaspelen) ----
 // CUP27 ändras med tools/lundaspelen.py
 const CUP27 = [{"n":"Högsbo Basket 1","g":"Grupp 3","m":["2027-01-02|10:10|Victoriastadion B|Rostock Seawolves||Grupp 3|89938408","2027-01-02|14:55|Victoriastadion B|Virum Vipers||Grupp 3|89938411","2027-01-03|12:05|Victoriastadion B|BK50 F13||Grupp 3|89938415","2027-01-03|16:10|Victoriastadion C|Alvik Basketbollklubb||Grupp 3|89938418"],"tb":["Högsbo Basket 1","Alvik Basketbollklubb","BK50 F13","Rostock Seawolves","Virum Vipers"],"vag":["A-slutspel, kvartsfinal|13:40|Victoriastadion A|tvåan i grupp 1","A-slutspel, åttondelsfinal|08:50|Victoriastadion A|tvåan i grupp 2","B-slutspel, kvartsfinal|17:45|Victoriastadion C|fyran i grupp 1","B-slutspel, åttondelsfinal|08:50|Bollhuset B|fyran i grupp 2","C-slutspel, semifinal|19:10|Victoriastadion B|femman i grupp 2"],"sp":{}},{"n":"Högsbo Basket 2","g":"Grupp 5","m":["2027-01-02|09:30|Victoriastadion B|BASS Berlin||Grupp 5|89938455","2027-01-02|13:35|Victoriastadion B|Bk Marbo||Grupp 5|89938458","2027-01-03|11:45|Victoriastadion C|Malbas BBK 2||Grupp 5|89938462","2027-01-03|15:30|Victoriastadion C|SISU||Grupp 5|89938465"],"tb":["Högsbo Basket 2","BASS Berlin","Bk Marbo","Malbas BBK 2","SISU"],"vag":["A-slutspel, kvartsfinal|13:40|Victoriastadion B|ettan i grupp 4","A-slutspel, åttondelsfinal|08:50|Victoriastadion B|tvåan i grupp 4","B-slutspel, kvartsfinal|12:55|Bollhuset B|trean i grupp 4","B-slutspel, åttondelsfinal|09:30|Bollhuset B|fyran i grupp 4","C-slutspel, kvartsfinal|13:40|Bollhuset B|femman i grupp 4"],"sp":{}},{"n":"Högsbo Basket 3","g":"Grupp 2","m":["2027-01-02|12:55|Victoriastadion C|Team Hamburg||Grupp 2|89938393","2027-01-02|19:35|Victoriastadion C|IK Eos Lund F14||Grupp 2|89938390","2027-01-03|11:25|Victoriastadion B|Danderyd basket||Grupp 2|89938396","2027-01-03|20:15|Victoriastadion C|Hørsholm 79ers P13Hvid||Grupp 2|89938399"],"tb":["Högsbo Basket 3","Danderyd basket","Hørsholm 79ers P13Hvid","IK Eos Lund F14","Team Hamburg"],"vag":["A-slutspel, kvartsfinal|14:20|Victoriastadion B|vinnaren av tvåorna i grupp 4 och 5","A-slutspel, åttondelsfinal|08:50|Victoriastadion A|tvåan i grupp 3","B-slutspel, kvartsfinal|18:30|Victoriastadion C|vinnaren av fyrorna i grupp 4 och 5","B-slutspel, åttondelsfinal|08:50|Bollhuset B|fyran i grupp 3","C-slutspel, semifinal|19:10|Victoriastadion B|femman i grupp 3"],"sp":{}}];
+// CUPX: övriga Högsbolag i schemat (lag 4, 5, 6 i tools/lundaspelen.py)
+const CUPX = [{"n":"Högsbo Basket 1","k":"GU13","g":"Grupp 5","m":["2027-01-02|09:30|Victoriastadion C|BK50 F14||Grupp 5|89670940","2027-01-02|18:55|Victoriastadion C|Hillerød Basketball Klub Huskies U13||Grupp 5|89670945","2027-01-03|12:50|Bollhuset B|Aabyhøj Basketball||Grupp 5|89670952","2027-01-03|17:30|Bollhuset B|BK Amager||Grupp 5|89670949"],"vag":["A-slutspel, åttondelsfinal|11:35|Victoriastadion B|tvåan i grupp 4","A-slutspel, åttondelsfinal|10:10|Bollhuset B|ettan i grupp 4","B-slutspel, åttondelsfinal|11:35|Bollhuset B|fyran i grupp 4","B-slutspel, åttondelsfinal|12:20|Victoriastadion A|trean i grupp 4","C-slutspel, kvartsfinal|18:30|Lerbäckshallen|femman i grupp 2"]},{"n":"Högsbo Basket 2","k":"GU13","g":"Grupp 3","m":["2027-01-02|12:10|Bollhuset B|Falcon Basketball Gul 2014||Grupp 3|89670897","2027-01-02|17:40|Eoshallen B|Lobas||Grupp 3|89670900","2027-01-03|08:50|Eoshallen B|Stevnsgade Basketball||Grupp 3|89670904","2027-01-03|17:30|Victoriastadion C|Malbas BBK Panthers 1||Grupp 3|89670907"],"vag":["A-slutspel, kvartsfinal|14:20|Bollhuset B|en åttondelsfinalvinnare","A-slutspel, åttondelsfinal|10:55|Bollhuset B|tvåan i grupp 1","B-slutspel, kvartsfinal|19:10|Bollhuset B|en åttondelsfinalvinnare","B-slutspel, åttondelsfinal|12:15|Bollhuset B|fyran i grupp 6","C-slutspel, kvartsfinal|15:45|Lerbäckshallen|femman i grupp 4"]},{"n":"Högsbo Basket","k":"BU14","g":"Grupp 6","m":["2027-01-02|10:15|Sparbanken Skåne Arena|Falcon Basketball 1||Grupp 6|90007281","2027-01-02|17:05|Sparbanken Skåne Arena|ÄLI Basket||Grupp 6|90007284","2027-01-03|10:50|Sparbanken Skåne Arena|Stevnsgade Basketball||Grupp 6|90007288","2027-01-03|15:30|Sparbanken Skåne Arena|Reach The Top||Grupp 6|90007291"],"vag":["A-slutspel|10:10|Fäladshallen A|tvåan i grupp 4","A-slutspel|09:30|Östra Torn|ettan i grupp 4","B-slutspel|14:20|Fäladshallen A|fyran i grupp 4","B-slutspel|13:00|Östra Torn|trean i grupp 4","C-slutspel|08:50|Sparbanken Skåne Arena|femman i grupp 4"]}];
 const CUP = [
   {ar: 2027, klass: 'GU14', antal: 25, klar: false, info: 'Ettan och tvåan i gruppen går till A-slutspel, trean och fyran till B-slutspel och femman till C-slutspel.', lag: CUP27},
   {ar: 2026, klass: 'GU13', antal: 23, klar: true, info: 'Ettan och tvåan i gruppen gick till A-slutspel, övriga till B-slutspel.', lag: [
@@ -970,8 +977,34 @@ function cupMatch(c, l, m, li, mi) {
     <div class="card"><h2>${esc(m.mot)}</h2><p class="note">Visas med tröjnummer.${saknas ? ' Målskyttarnas nummer är inte registrerade i den här matchen.' : ''}</p>${tab('a')}</div></div>
     <div class="cupnav">${nav(mi - 1, '← Förra matchen')}${nav(mi + 1, 'Nästa match →')}</div><a class="cupbk" href="#lundaspelen-${c.ar}-${li + 1}">← ${esc(l.n)} ${c.ar}</a>`;
 }
+// Schema dag för dag: egna lag och övriga Högsbolag, samling 45 minuter före egna matcher
+CUPX.forEach((l) => { l.m = l.m.map((x) => { const [d, t, hall, mot, res, steg, id] = x.split('|'), [h, o] = res ? res.split('-').map(Number) : [null, null]; return {d, t, hall, mot, h, o, steg, id, url: ''}; }); });
+const SCHL = CUP27.map((l, k) => ({id: 'e' + (k + 1), namn: 'Lag ' + (k + 1), f: 'eg', l})).concat(CUPX.map((l) => { const nr = l.n.replace('Högsbo Basket', '').trim(); return {id: l.k.toLowerCase() + nr, namn: l.k + (nr ? ' lag ' + nr : ''), f: l.k.toLowerCase(), l}; }));
+const samling = (t) => { const [h, m] = t.split(':').map(Number), x = h * 60 + m - 45; return `${String(Math.floor(x / 60)).padStart(2, '0')}:${String(x % 60).padStart(2, '0')}`; };
+let schVal = null;
+const schLag = () => { if (schVal === null) { schVal = ''; try { schVal = localStorage.getItem('lundaspelen-schema') || ''; } catch (e) {} } const v = SCHL.filter((x) => schVal === 'egna' ? x.f === 'eg' : x.id === schVal); if (!v.length) { schVal = ''; return SCHL; } return v; };
+const schSam = (t) => `<span class="sam">Samling <b>${samling(t)}</b></span>`;
+const schRad = (x, m) => `<${m.url ? `a href="${m.url}"` : 'div'} class="schr f-${x.f}"><span class="t">${esc(m.t)}</span><span class="mi"><span class="sl">${esc(x.namn)}</span><strong>${esc(m.mot)}</strong><small>${esc(m.hall)} · ${esc(m.steg)}</small></span>${m.h == null ? '' : `<b class="re ${m.h > m.o ? 'pos' : m.h < m.o ? 'neg' : ''}">${m.h}–${m.o}</b>`}${x.f === 'eg' && m.h == null ? schSam(m.t) : ''}</${m.url ? 'a' : 'div'}>`;
+function showSchema() {
+  const vis = schLag(), en = vis.length === 1 ? vis[0] : null, kn = (id, t, f) => `<button data-sch="${id}" class="${f ? 'f-' + f : ''}" aria-pressed="${id === schVal}">${f ? '<i></i>' : ''}${esc(t)}</button>`;
+  $('#cuplead').innerHTML = '<b>Schema</b> dag för dag';
+  $('#cupsub').textContent = 'Klockslaget till vänster är matchstart. Våra lag samlas 45 minuter innan.';
+  const dagar = ['2027-01-02', '2027-01-03', '2027-01-04', '2027-01-05'].map((d) => {
+    const ms = vis.flatMap((x) => x.l.m.filter((m) => m.d === d).map((m) => [x, m])).sort((a, b) => a[1].t.localeCompare(b[1].t));
+    const vantar = vis.filter((x) => !x.l.slut && !x.l.m.some(arSlut)), sp = d > '2027-01-03';
+    const vag = d === '2027-01-04' && en && vantar.length ? `<p class="note">Slutspel. Placeringen i gruppen avgör vilken match som blir lagets första:</p>${en.l.vag.map((r, k) => { const [st, t, hall, mot] = r.split('|'); return `<div class="schr mo f-${en.f}"><span class="t">${t}</span><span class="mi"><span class="sl">Om ${['etta', 'tvåa', 'trea', 'fyra', 'femma'][k]}</span><strong>Mot ${esc(mot)}</strong><small>${esc(hall)} · ${esc(st)}</small></span>${en.f === 'eg' ? schSam(t) : ''}</div>`; }).join('')}` : '';
+    const tom = !sp || vag ? '' : vantar.length ? `<p class="note">${d === '2027-01-04' ? 'Slutspel. Matcherna läggs in när grupperna är klara. Välj ett lag för att se möjliga matcher.' : 'Semifinaler och finaler. Matcherna läggs in när det är klart vilka lag som går vidare.'}</p>` : ms.length ? '' : '<p class="note">Inga matcher.</p>';
+    return `<div class="card w schd"><h2>${esc(cupDag(d))}</h2>${ms.map(([x, m]) => schRad(x, m)).join('')}${vag}${tom}</div>`; }).join('');
+  $('#cupt').innerHTML = `<div class="schv" role="group" aria-label="Välj lag" id="schv">${kn('', 'Alla lag')}${kn('egna', 'Våra lag', 'eg')}${SCHL.map((x) => kn(x.id, x.namn, x.f)).join('')}</div>
+    <p class="schf"><span class="f-eg"><i></i>Våra lag, GU14 (födda 2013)</span><span class="f-gu13"><i></i>GU13, flickor födda 2014</span><span class="f-bu14"><i></i>BU14, pojkar födda 2013</span></p><div class="grid">${dagar}</div>`;
+}
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-sch]'); if (!b) return;
+  schVal = b.dataset.sch; try { localStorage.setItem('lundaspelen-schema', schVal); } catch (x) {}
+  showSchema(); $('#schv [aria-pressed=true]').focus({preventScroll: true});
+});
 function showCup([, y, nr, mn]) {
-  const c = CUP.find((x) => String(x.ar) === y) || CUP[0], l = c.lag[nr - 1];
+  const sch = y === 'schema', c = CUP.find((x) => String(x.ar) === y) || CUP[0], l = c.lag[nr - 1];
   curView = 'cup';
   ['sasong', 'match', 'spelare', 'tabell', 'djup'].forEach((k) => { $('#v-' + k).hidden = true; });
   if (ledOpen) ledLock();
@@ -979,7 +1012,8 @@ function showCup([, y, nr, mn]) {
   $('#tname').textContent = l ? l.n : 'Lundaspelen';
   $('#cupp').textContent = `Lundaspelen ${c.ar} · ${c.klass} · ${l ? l.g : 'Lund, 2–5 januari'}`;
   document.title = `${l ? l.n : 'Högsbo Basket F13'}, Lundaspelen ${c.ar}`;
-  $('#cupy').innerHTML = CUP.map((x) => `<a href="#lundaspelen-${x.ar}"${x === c ? ' aria-current="page"' : ''}>${x.ar}</a>`).join('');
+  $('#cupy').innerHTML = `<a href="#lundaspelen-schema"${sch ? ' aria-current="page"' : ''}>Schema</a>` + CUP.map((x) => `<a href="#lundaspelen-${x.ar}"${x === c && !sch ? ' aria-current="page"' : ''}>${x.ar}</a>`).join('');
+  if (sch) { $('#cupp').textContent = 'Lundaspelen 2027 · Lund, 2–5 januari'; document.title = 'Schema, Lundaspelen 2027'; showSchema(); return; }
   const mt = l && l.m[mn - 1];
   if (mt && mt.url) { document.title = `${l.n} mot ${mt.mot}, Lundaspelen ${c.ar}`; $('#cupt').innerHTML = cupMatch(c, l, mt, nr - 1, mn - 1); return; }
   if (l) { $('#cupt').innerHTML = cupLag(c, l) + `<a class="cupbk" style="margin-top:12px" href="#lundaspelen-${c.ar}">← Alla lag ${c.ar}</a>`; return; }

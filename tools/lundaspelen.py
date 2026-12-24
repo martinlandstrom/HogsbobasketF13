@@ -9,24 +9,24 @@ tabell LAG 'lag|vinster|förluster|gjorda|insläppta|poäng' ...   grupptabellen
 slutspel LAG 'ÅÅÅÅ-MM-DD|TT:MM|hall|motståndare|B-slutspel, kvartsfinal|match-id'   lägger till eller ändrar slutspelsmatch
 slut LAG 'Trea i gruppen, semifinal i B-slutspelet'   när laget är färdigspelat
 kontroll                                       öppnar alla sidor i en webbläsare om playwright finns
-LAG = 1, 2 eller 3."""
+LAG = 1, 2 eller 3 (våra, GU14). 4 = GU13 lag 1, 5 = GU13 lag 2, 6 = BU14: bara resultat och slutspel, visas i schemat."""
 import json, re, sys, os, datetime, argparse
 P = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'index.html')
 s = open(P, encoding='utf-8').read()
 def rad(namn):
     i = s.index(f'const {namn} = ') + len(f'const {namn} = '); return i, s.index(';\n', i)
 def las(namn): a, b = rad(namn); return json.loads(s[a:b])
-C, EV = las('CUP27'), las('CUPEV')
+C, EV, X = las('CUP27'), las('CUPEV'), las('CUPX')
 def stopp(t): sys.exit('STOPP, inget sparat: ' + t)
 def spara():
     global s
-    for n, d in (('CUP27', C), ('CUPEV', EV)):
+    for n, d in (('CUP27', C), ('CUPEV', EV), ('CUPX', X)):
         a, b = rad(n); s = s[:a] + json.dumps(d, ensure_ascii=False, separators=(',', ':')) + s[b:]
     nu = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=1)))
     s2, k = re.subn(r'(Källa: Lundaspelens spelschema och resultat\. Uppdaterad )[^<]*', lambda m: m[1] + f"{nu.day} {'jan feb mar apr maj jun jul aug sep okt nov dec'.split()[nu.month-1]} {nu.year} kl. {nu:%H.%M}.", s)
     assert k == 1; s = s2; open(P, 'w', encoding='utf-8').write(s); print('sparat')
 def rest(m): return m.split('|')
-def lag(x): return C[int(x) - 1]
+def lag(x): return (C + X)[int(x) - 1]
 def grupp(l): return [rest(m) for m in l['m'] if rest(m)[5].startswith('Grupp')]
 def kort(full):
     """Samma kortnamn som resten av sidan: unikt förnamn i årets lag, annars förnamn + sista efternamnets initial."""
@@ -36,6 +36,7 @@ def kort(full):
     return t[0] if len(t) == 1 else f'{p[0]} {p[-1][0].upper()}.' if len(p) > 1 else full
 
 def match(a):
+    if int(a.lag) > 3 and a.fil: stopp('lag 4 till 6 visas bara med resultat, kör utan FIL')
     l = lag(a.lag); i = next((k for k, m in enumerate(l['m']) if rest(m)[6] == a.id), None)
     if i is None: stopp(f'match {a.id} finns inte hos {l["n"]}')
     hb = [int(x) for x in a.resultat.split('-')]; H = hb if a.sida == 'home' else hb[::-1]
@@ -75,6 +76,7 @@ def match(a):
     l['m'][i] = '|'.join(r); spara()
 
 def tabell(a):
+    if int(a.lag) > 3: stopp('lag 4 till 6 har ingen tabell på sidan')
     l = lag(a.lag); T = [x.split('|') for x in a.rader]
     if any(len(t) != 6 for t in T): stopp('varje rad ska ha 6 fält')
     if {t[0] for t in T} != {x.split('|')[0] for x in l['tb']}: stopp(f'lagnamnen ska vara {[x.split("|")[0] for x in l["tb"]]}')
@@ -102,6 +104,9 @@ def status(a):
         for m in l['m']:
             r = rest(m); print('  ', r[0], r[1], r[6], r[5], 'mot', r[3], '=', r[4] or 'EJ INLAGD', '' if not r[4] else 'med spelare' if r[6] in EV else 'SAKNAR SPELARE')
         print('   tabell:', l['tb'])
+    for k, l in enumerate(X, 4):
+        print(f"\nLAG {k} {l['k']} {l['n']} {l['g']} (bara i schemat)" + (f" SLUT: {l['slut']}" if l.get('slut') else ''))
+        for m in l['m']: r = rest(m); print('  ', r[0], r[1], r[6], r[5], 'mot', r[3], '=', r[4] or 'EJ INLAGD')
 
 def kontroll(a):
     try: from playwright.sync_api import sync_playwright
@@ -115,6 +120,10 @@ def kontroll(a):
             for u in [f'2027-{k}'] + [f'2027-{k}-{j}' for j, m in enumerate(l['m'], 1) if rest(m)[6] in EV]:
                 g.evaluate(f"location.hash='lundaspelen-{u}'"); g.wait_for_timeout(150)
                 if len(g.inner_text('#cupt')) < 100 or g.evaluate('document.documentElement.scrollWidth') > 390: er.append('fel på ' + u)
+        g.evaluate("location.hash='lundaspelen-schema'"); g.wait_for_timeout(200)
+        for v in g.evaluate("[...document.querySelectorAll('[data-sch]')].map(b=>b.dataset.sch)"):
+            g.click(f'[data-sch="{v}"]')
+            if g.locator('.schd').count() != 4 or g.locator('.schr').count() < 4 or g.evaluate('document.documentElement.scrollWidth') > 390: er.append('fel i schemat, val ' + v)
         g.evaluate("location.hash='alla-sasong'"); g.wait_for_timeout(200)
         if not g.is_visible('#lead'): er.append('säsongssidan visas inte')
     if er: sys.exit('FEL: ' + '; '.join(er))
