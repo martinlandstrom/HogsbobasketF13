@@ -30,3 +30,5 @@ Sidan ska aldrig länka till Lundaspelens sidor. Högsbos spelare visas med för
 
 4 jan: 08:50, 09:30, 12:55, 13:40, 14:20, 17:45, 18:30, 19:10. 5 jan: semifinaler B 08:00, final A 08:20, final B 11:00, final C 11:05.
 Provkörd 2026-12-24 17:50
+
+Provkörd 24 dec 2026 från schemalagd synk.
