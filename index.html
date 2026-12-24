@@ -334,6 +334,9 @@ details p,details li{color:var(--mut);font-size:15px}
   #cupy{display:flex;gap:8px;margin:0 0 18px}#cupy a{font-family:var(--hd);font-weight:700;font-size:19px;padding:7px 18px;min-height:44px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);text-decoration:none}#cupy a[aria-current]{background:var(--red);border-color:var(--red);color:#fff}
   .cupm{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.cupm:last-child{border-bottom:0}.cupm small{display:block;color:var(--mut);font-size:13px}.cupm b{font-family:var(--hd);font-size:26px;line-height:1;white-space:nowrap}.cupm .t{font-weight:700;font-variant-numeric:tabular-nums}
   .cupf{display:inline-block;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;padding:2px 9px;border-radius:999px;background:var(--red);color:#fff;margin-bottom:6px}.cupf.g{background:var(--opp);color:light-dark(#141416,#fff)}
+  a.cupm{color:inherit;text-decoration:none;grid-template-columns:52px minmax(0,1fr) auto auto}.cupm i{font-style:normal;color:var(--red);font-weight:700;font-size:20px}
+  .cupnav{display:flex;justify-content:space-between;gap:12px;margin-top:14px}.cupnav a{color:var(--red);font-weight:700;text-decoration:none;padding:8px 0;min-height:44px}
+  #cupt svg{width:100%;height:auto;display:block}#cupt svg text{font-size:11px;fill:var(--mut)}
   .cupd{font-size:19px;margin:16px 0 0}.cupd:first-of-type{margin-top:8px}
   a.cupc{display:block;color:inherit;text-decoration:none}a.cupc strong{display:block;margin-top:6px}a.cupc .go{color:var(--red);font-weight:700;display:block;margin-top:8px}
   .cupbk{display:inline-block;color:var(--red);font-weight:700;text-decoration:none;padding:4px 0 12px;min-height:40px}
@@ -870,27 +873,29 @@ const CUP = [
      tb: ['Högsbo Basket 3', 'Danderyd basket', 'Hørsholm 79ers P13Hvid', 'IK Eos Lund F14', 'Team Hamburg'],
      vag: ['A-slutspel, kvartsfinal|14:20|Victoriastadion B|vinnaren av tvåorna i grupp 4 och 5', 'A-slutspel, åttondelsfinal|08:50|Victoriastadion A|tvåan i grupp 3', 'B-slutspel, kvartsfinal|18:30|Victoriastadion C|vinnaren av fyrorna i grupp 4 och 5', 'B-slutspel, åttondelsfinal|08:50|Bollhuset B|fyran i grupp 3', 'C-slutspel, semifinal|19:10|Victoriastadion B|femman i grupp 3']}]},
   {ar: 2026, klass: 'GU13', antal: 23, klar: true, info: 'Ettan och tvåan i gruppen gick till A-slutspel, övriga till B-slutspel.', lag: [
-    {n: 'Högsbo Basket röd', g: 'Grupp 4', slut: 'Fyra i gruppen, kvartsfinal i B-slutspelet', m: [
-      '2026-01-02|12:25|Bollhuset B|Lobas|18-12|Grupp 4', '2026-01-02|19:30|Bollhuset B|Malbas BBK Lions 2|14-16|Grupp 4',
-      '2026-01-03|14:15|Bollhuset B|BK Amager|17-26|Grupp 4', '2026-01-03|20:30|Bollhuset B|SISU|10-46|Grupp 4',
-      '2026-01-04|10:50|Bollhuset B|Hovedstadens BF Gators|13-11|B-slutspel, åttondelsfinal', '2026-01-04|16:30|Bollhuset B|Duvbo IK Vit|5-17|B-slutspel, kvartsfinal'],
+    {n: 'Högsbo Basket röd', sp: {'7': 'Una R.', '8': 'Iris Y.', '10': 'Linnea F.', '31': 'Sila Z.', '36': 'Ingrid T.', '64': 'Greta N.', '92': 'Amina A.', '5': 'Ida N.', '18': 'Amelie K.'}, g: 'Grupp 4', slut: 'Fyra i gruppen, kvartsfinal i B-slutspelet', m: [
+      '2026-01-02|12:25|Bollhuset B|Lobas|18-12|Grupp 4|74530433', '2026-01-02|19:30|Bollhuset B|Malbas BBK Lions 2|14-16|Grupp 4|74037487',
+      '2026-01-03|14:15|Bollhuset B|BK Amager|17-26|Grupp 4|74037489', '2026-01-03|20:30|Bollhuset B|SISU|10-46|Grupp 4|74037492',
+      '2026-01-04|10:50|Bollhuset B|Hovedstadens BF Gators|13-11|B-slutspel, åttondelsfinal|74037546', '2026-01-04|16:30|Bollhuset B|Duvbo IK Vit|5-17|B-slutspel, kvartsfinal|74037545'],
      tb: ['SISU|4|0|166|44|8', 'Malbas BBK Lions 2|3|1|97|70|6', 'BK Amager|2|2|80|107|4', 'Högsbo Basket röd|1|3|59|100|2', 'Lobas|0|4|47|128|0']},
-    {n: 'Högsbo Basket vit', g: 'Grupp 5', slut: 'Fyra i gruppen, semifinal i B-slutspelet', m: [
-      '2026-01-02|10:45|Victoriastadion B|Stevnsgade Basketball|28-21|Grupp 5', '2026-01-02|19:05|Victoriastadion A|Malbas BBK Lions 1|30-34|Grupp 5',
-      '2026-01-03|09:20|Bollhuset B|Aabyhøj Basketball|15-18|Grupp 5', '2026-01-03|18:25|Bollhuset B|Danderyd basket|8-36|Grupp 5',
-      '2026-01-04|12:15|Bollhuset B|BK50 F13|29-8|B-slutspel, åttondelsfinal', '2026-01-04|17:55|Bollhuset B|BK Amager|22-14|B-slutspel, kvartsfinal',
-      '2026-01-05|09:20|Bollhuset B|Bk Marbo|8-20|B-slutspel, semifinal'],
+    {n: 'Högsbo Basket vit', sp: {'1': 'Evelina F.', '4': 'Alma A.', '12': 'Maja B.', '16': 'Lara C.', '22': 'Tyra G.', '24': 'Smilla B.', '63': 'Nemi L.', '71': 'Ingrid E.', '88': 'Elisa E.', '20': 'Alice P.'}, g: 'Grupp 5', slut: 'Fyra i gruppen, semifinal i B-slutspelet', m: [
+      '2026-01-02|10:45|Victoriastadion B|Stevnsgade Basketball|28-21|Grupp 5|74037501', '2026-01-02|19:05|Victoriastadion A|Malbas BBK Lions 1|30-34|Grupp 5|74037504',
+      '2026-01-03|09:20|Bollhuset B|Aabyhøj Basketball|15-18|Grupp 5|74530462', '2026-01-03|18:25|Bollhuset B|Danderyd basket|8-36|Grupp 5|74037507',
+      '2026-01-04|12:15|Bollhuset B|BK50 F13|29-8|B-slutspel, åttondelsfinal|74037551', '2026-01-04|17:55|Bollhuset B|BK Amager|22-14|B-slutspel, kvartsfinal|74037550',
+      '2026-01-05|09:20|Bollhuset B|Bk Marbo|8-20|B-slutspel, semifinal|74037549'],
      tb: ['Danderyd basket|4|0|143|63|8', 'Aabyhøj Basketball|3|1|95|92|6', 'Malbas BBK Lions 1|2|2|111|119|4', 'Högsbo Basket vit|1|3|81|109|2', 'Stevnsgade Basketball|0|4|86|133|0']}]},
   {ar: 2025, klass: 'GU12', antal: 16, klar: true, info: '', lag: [
-    {n: 'Högsbo Basket', g: 'Grupp 1', slut: 'Trea i gruppen, semifinal i B-slutspelet', m: [
-      '2025-01-02|16:30|Gunnesbohallen|BK Amager|17-23|Grupp 1', '2025-01-03|15:00|Gunnesbohallen|Malbas BBK 1|25-18|Grupp 1',
-      '2025-01-03|18:00|Gunnesbohallen|BASS Berlin 1|14-39|Grupp 1', '2025-01-04|13:35|Gunnesbohallen|Kungsbacka Basket|36-14|B-slutspel, kvartsfinal',
-      '2025-01-04|18:00|Gunnesbohallen|Danderyd basket|8-16|B-slutspel, semifinal'],
+    {n: 'Högsbo Basket', sp: {'1': 'Evelina F.', '4': 'Alma A.', '5': 'Ida N.', '7': 'Lara D.', '8': 'Ellen S.', '16': 'Lara C.', '20': 'Annie M.', '24': 'Smilla B.', '30': 'Minou K.', '88': 'Elisa E.', '99': 'Sofija A.'}, g: 'Grupp 1', slut: 'Trea i gruppen, semifinal i B-slutspelet', m: [
+      '2025-01-02|16:30|Gunnesbohallen|BK Amager|17-23|Grupp 1|59515112', '2025-01-03|15:00|Gunnesbohallen|Malbas BBK 1|25-18|Grupp 1|59515119',
+      '2025-01-03|18:00|Gunnesbohallen|BASS Berlin 1|14-39|Grupp 1|59515115', '2025-01-04|13:35|Gunnesbohallen|Kungsbacka Basket|36-14|B-slutspel, kvartsfinal|60074880',
+      '2025-01-04|18:00|Gunnesbohallen|Danderyd basket|8-16|B-slutspel, semifinal|60074879'],
      tb: ['BASS Berlin 1|3|0|133|34|6', 'BK Amager|2|1|59|71|4', 'Högsbo Basket|1|2|56|80|2', 'Malbas BBK 1|0|3|36|99|0']}]},
 ];
-CUP.forEach((c) => c.lag.forEach((l) => { l.m = l.m.map((x) => { const [d, t, hall, mot, res, steg] = x.split('|'), [h, o] = res ? res.split('-').map(Number) : [null, null]; return {d, t, hall, mot, h, o, steg, lag: l.n}; }); }));
+// Matchloggar: h/a (Högsbo/mot) + 1|2|3 poäng, F foul (t teknisk, u osportslig) eller T timeout + tröjnummer (x saknas). | = halvlek.
+const CUPEV = {"74530433":"h231 a213 h210 hF31 a29 a29 h27 h236 aTx h28 h28 | h292 hF64 h229 aTx a29 h292 a28 aF8 a213","74037487":"a28 hF7 a28 h264 a213 hF5 hTx a211 aF62 hF36 a15 | a25 hF10 h292 hF10 h264 h210 hF64 hF5 hF92 a111 h236 h231 a38 hF10 hF5 a113 h25","74037489":"a274 hTx a245 h25 h264 a274 h25 aF26 h15 hF5 a12 a274 aF18 hF18 a174 h15 h15 a274 a274 h236 aF18 h110 | a274 aF2 aF45 a22 aF51 hF36 aF26 hF5 a274 a226 a218 aF45 aF45t h131 h210 aF2 h18 h18 a218","74037492":"a227 a213 h28 a23 a227 a227 a23 a214 a25 aF9 h28 aF9 hF7 a214 aF6 a227 aF3 a227 a227 hF10 | aF14 a213 hF5 hF36 a216 h27 aF6 a227 aF27 hTx hF7 a227 h28 hF92 a214 a25 hF18 a25 a28 hF10u h292 a28 aF5 a28 aF13 a213","74037546":"a226 aF26 h17 h17 a226 h210 a226 aF15 aTx aF29 hF5 hF5 hF7 h27 | hF64 aF26 h28 hF10 aTx hF36 a166 hF36 hTx a226 a226 h25 hF7 hF64 h27 aF19 h17","74037545":"a212 aF12 aTx hF36 hF7 aF4 hF5 hTx hF36 a12 a224 h218 hF10 aF2 aF12 | aF12 a24 h164 hF36 hF5 a22 hTx aF2 hF10 aF19 aF2 aF10 hF10 aF10 hF64 a22 a212 aF13 a218 hF5 a118 a118 h264","74037501":"a230 hF1 a133 h224 a230 hF16 h224 a230 aF22 h224 h224 a214 h224 a23 aF30 h124 h288 a233 hF22 a113 | h224 hF12 a230 h271 h21 a21 h263 a230 h222 aF15 hF4 a133 h224 hF4 h324 hF24 hF88","74037504":"a29 a26 a21 a26 a29 hTx h24 a21 h224 h224 hF88 a15 a15 h288 h21 a217 h21 aF17 h222 a21 | h21 a210 h224 h224 h224 h224 hF22 a232 hTx a26 hF4 a29 a26 hF4 a26 a25 h224 a25 aF5 h224 h224","74530462":"h224 aF5 hF24 a15 a27 hF24 a25 hF20 aF5 a210 h263 aTx h24 hF88 hF88 | a25 aF22 h163 aF22 h224 h216 hF4 hF4 a15 aF7 aF7 a25 a27 aF23 a219 hTx h224 hF63 hF24 h224 aF19 hF71 a27 hF1","74037507":"a25 a211 hF71 a19 aF10 h288 h224 a214 a25 a210 hF24 hF1 a119 hF1 a210 a214 h224 aF23 a25 | a25 aF19 aF5 h224 hF63 a29 a310 a25 hF24 hF1 a25 a15 a214 a214 aF14 a223 aF19 aF11","74037551":"aF38 h224 a239 h21 h224 aF38 a239 hF71 h224 a261 h224 h220 h220 aF39 h288 h222 hF16 hF16 | hF24 aF39 h263 hF24 h224 h224 aF36 aF36 hF12 h21 aF29 h116 h216 a239 hF88","74037550":"a22 aF74 aF74 h124 hF71 a126 h263 aF74 h124 hF22 a126 a126 h21 aF53 aTx h216 hF16 aF2 aF45 aF71 | h224 a22 h224 hF22 aF26 h224 a22 aF45 h124 hF24 a174 aF2 h11 aF2 h224 h224 hF24 a174 a174 h224 a274","74037549":"a27 hF4 a15 a25 h212 hF12 aF11 a25 hF63 h24 | h288 hF88 a15 a15 a22 a210 a25 hTx hF63 a35 aF7 h124 aF12 h163 a212 aF12 aF10","59515112":"aF45 a2x aF8 a1x h11 h27 a2x a2x h27 a2x a1x hF99 a2x h224 h17 a2x h224 | h28 a2x h28 h288 a2x a2x a1x hF5 a2x h124 aF45","59515119":"a262 hF88 h224 a210 h27 a29 a18 hF24 h28 h28 h28 a29 a28 a26 hF88 a262 h220 | h21 a26 h224 h299 h224 h27 h224 aF12 h124 a117","59515115":"hF20 aF9 hF7 a26 h224 a27 hF30 a211 aF7 hF7 a27 h27 a26 a211 a28 hF8 a210 a213 h299 a28 hF8 a115 hF8 a210 aF14 | a27 h299 aF15 a36 hF88 a37 hF1 a17 hF7 hF99 h220 hF20 aF10 h124 a213 hF8 a111 h224 aF15 h124 a210 a211","60074880":"a215 aF5 h216 aF20 aF15 a18 hF30 hF1 h27 a215 h220 hF20 h224 h299 hF99 h25 h299 aF7 h299 h224 a28 aF12 | a220 aF20 h21 h21 h230 h299 hF20 hF99 a18 h220 h299 a25 h224 a27 h299 h220 aF15","60074879":"a210 a214 h17 hF7 aF9 a29 hF88 hF88 a29 hF8 | aF14 h230 hF4 a114 hF7 h216 hF7 a114 a214 a214 hF8 aF19 hF8 aF10 h11 h299 hF20 aF5 a210"};
+CUP.forEach((c) => c.lag.forEach((l, li) => { l.m = l.m.map((x, mi) => { const [d, t, hall, mot, res, steg, id] = x.split('|'), [h, o] = res ? res.split('-').map(Number) : [null, null]; return {d, t, hall, mot, h, o, steg, lag: l.n, id, url: CUPEV[id] ? `#lundaspelen-${c.ar}-${li + 1}-${mi + 1}` : ''}; }); }));
 const cupDag = (d) => { const s = new Date(d + 'T12:00').toLocaleDateString('sv-SE', {weekday: 'long', day: 'numeric', month: 'long'}); return s[0].toUpperCase() + s.slice(1); };
-const cupRad = (m, visaLag) => `<div class="cupm"><span class="t">${esc(m.t)}</span><span>${visaLag ? `<span class="lg r">${esc(m.lag.replace('Högsbo Basket', '').trim() || 'Högsbo')}</span> ` : ''}${esc(m.mot)}<small>${esc(m.steg)} · ${esc(m.hall)}</small></span><b class="${m.h == null ? '' : m.h > m.o ? 'pos' : m.h < m.o ? 'neg' : ''}">${m.h == null ? '' : `${m.h}–${m.o}`}</b></div>`;
+const cupRad = (m, visaLag) => `<${m.url ? `a href="${m.url}"` : 'div'} class="cupm"><span class="t">${esc(m.t)}</span><span>${visaLag ? `<span class="lg r">${esc(m.lag.replace('Högsbo Basket', '').trim() || 'Högsbo')}</span> ` : ''}${esc(m.mot)}<small>${esc(m.steg)} · ${esc(m.hall)}</small></span><b class="${m.h == null ? '' : m.h > m.o ? 'pos' : m.h < m.o ? 'neg' : ''}">${m.h == null ? '' : `${m.h}–${m.o}`}</b>${m.url ? '<i>›</i></a>' : '</div>'}`;
 const arSlut = (m) => /slutspel/.test(m.steg);
 const cupVL = (ms) => { const sp = ms.filter((m) => m.h != null), v = sp.filter((m) => m.h > m.o).length; return `${v} ${v === 1 ? 'vinst' : 'vinster'} på ${sp.length} ${sp.length === 1 ? 'match' : 'matcher'}`; };
 const cupLista = (ms, visaLag) => [...new Set(ms.map((m) => m.d))].map((d) => `<h3 class="cupd">${esc(cupDag(d))}</h3>${ms.filter((m) => m.d === d).map((m) => cupRad(m, visaLag)).join('')}`).join('');
@@ -900,12 +905,51 @@ function cupLag(c, l) {
   $('#cuplead').innerHTML = sp.length ? `<b>${v} ${v === 1 ? 'vinst' : 'vinster'}</b> på ${sp.length} ${sp.length === 1 ? 'match' : 'matcher'}` : `<b>${l.m.length} gruppmatcher</b> i ${esc(l.g.toLowerCase())}`;
   $('#cupsub').textContent = l.slut ? l.slut + '.' : '';
   return `<div class="grid">${sp.length ? `<div class="kpis w" style="grid-column:1/-1;margin:0">${[[sp.length, 'Matcher'], [v, 'Vinster'], [f1(Math.round(g / sp.length * 10) / 10), 'Gjorda per match'], [f1(Math.round(i / sp.length * 10) / 10), 'Insläppta per match']].map(([a, b]) => `<div class="kpi"><b>${a}</b><span>${b}</span></div>`).join('')}</div>` : ''}
-    <div class="card"><span class="cupf g">Gruppspel</span><h2>${esc(l.g)}</h2><p class="note">${gm.some((m) => m.h != null) ? `${cupVL(gm)}. Högsbos poäng först.` : 'Alla i gruppen möter varandra en gång.'}</p>${cupLista(gm)}</div>
+    <div class="card"><span class="cupf g">Gruppspel</span><h2>${esc(l.g)}</h2><p class="note">${gm.some((m) => m.h != null) ? `${cupVL(gm)}. Högsbos poäng först. Tryck på en match för spelare och statistik.` : 'Alla i gruppen möter varandra en gång.'}</p>${cupLista(gm)}</div>
     <div class="card"><span class="cupf g">Gruppspel</span><h2>${harTb ? 'Tabell' : 'Lagen i'} ${esc(l.g.toLowerCase())}</h2><div class="scroll"><table class="tt">${harTb ? `<thead><tr><th class="l">Lag</th><th>V</th><th>F</th><th>+/−</th><th>P</th></tr></thead>` : ''}<tbody>${l.tb.map((r, k) => { const [n, w, f, a, b, p] = r.split('|'); return `<tr class="${n === l.n ? 'me' : ''}"><td class="l" style="white-space:normal">${harTb ? `${k + 1}. ` : ''}${esc(n)}</td>${harTb ? `<td>${w}</td><td>${f}</td><td>${esc(sgn(a - b))}</td><td class="s">${p}</td>` : ''}</tr>`; }).join('')}</tbody></table></div>${harTb ? '<p class="note" style="margin-top:8px">Bara gruppmatcherna räknas i tabellen.</p>' : ''}</div>
-    ${sm.length ? `<div class="card w"><span class="cupf">Slutspel</span><h2>${esc(sm[0].steg.split(',')[0])}</h2><p class="note">${cupVL(sm)}. Högsbos poäng först. Den som förlorar är utslagen.</p>${cupLista(sm)}</div>` : ''}
+    ${sm.length ? `<div class="card w"><span class="cupf">Slutspel</span><h2>${esc(sm[0].steg.split(',')[0])}</h2><p class="note">${cupVL(sm)}. Högsbos poäng först. Den som förlorar är utslagen. Tryck på en match för spelare och statistik.</p>${cupLista(sm)}</div>` : ''}
     ${l.vag && !sm.length ? `<div class="card w"><span class="cupf">Slutspel</span><h2>Vägen vidare</h2><p class="note">Slutspelet börjar måndag 4 januari. Placeringen i gruppen avgör vilket slutspel laget går till och vem de möter först.</p>${l.vag.map((r, k) => { const [st, t, hall, mot] = r.split('|'); return `<div class="cupm"><span class="t">${k + 1}:${k < 2 ? 'a' : 'e'}<small>${t}</small></span><span>${esc(st)}<small>Mot ${esc(mot)} · ${esc(hall)}</small></span></div>`; }).join('')}</div>` : ''}</div>`;
 }
-function showCup([, y, nr]) {
+function cupStat(m) {
+  const P = CUPEV[m.id].split(' | ').map((x) => x.split(' ')), S = {h: {}, a: {}}, T = {h: 0, a: 0}, H = [], st = [];
+  let h = 0, a = 0;
+  P.forEach((ev, q) => { const h0 = h, a0 = a; ev.forEach((e) => {
+    const sd = e[0], k = e[1];
+    if (k === 'T') { T[sd]++; st.push({q, h, a, to: sd}); return; }
+    const nr = e.slice(2).replace(/[tu]$/, ''), r = S[sd][nr] = S[sd][nr] || {nr, p: 0, 1: 0, 2: 0, 3: 0, f: 0, x: ''};
+    if (k === 'F') { r.f++; const z = e.slice(-1); if (z === 't') r.x = 'teknisk'; if (z === 'u') r.x = 'osportslig'; }
+    else { r.p += +k; r[k]++; if (sd === 'h') h += +k; else a += +k; st.push({q, h, a}); }
+  }); H.push([h - h0, a - a0]); });
+  const rows = (sd) => Object.values(S[sd]).sort((x, z) => z.p - x.p || x.f - z.f || x.nr - z.nr), sum = (sd, k) => rows(sd).reduce((n, x) => n + x[k], 0);
+  return {H, T, st, rows, sum};
+}
+function cupLinje(m, D) {
+  const W = 340, HH = 210, l = 24, b = 22, t = 12, pts = [{x: 0, h: 0, a: 0}], tos = [];
+  [0, 1].forEach((q) => { const E = D.st.filter((e) => e.q === q); E.forEach((e, i) => { const x = q + (i + 1) / (E.length + 1); if (e.to) tos.push({x, s: e.to}); else pts.push({x, h: e.h, a: e.a}); }); });
+  pts.push({...pts[pts.length - 1], x: 2});
+  const top = Math.max(10, Math.ceil(Math.max(m.h, m.o) / 10) * 10), X = (x) => l + x / 2 * (W - l - 8), Y = (v) => HH - b - v / top * (HH - t - b);
+  const pa = (k) => pts.map((p, i) => i ? `H${X(p.x).toFixed(1)}V${Y(p[k]).toFixed(1)}` : `M${X(0)},${Y(0)}`).join('');
+  let g = ''; for (let v = 0; v <= top; v += 10) g += `<line x1="${l}" x2="${W - 8}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${l - 5}" y="${Y(v) + 4}" text-anchor="end">${v}</text>`;
+  g += `<line x1="${X(1)}" x2="${X(1)}" y1="${t}" y2="${HH - b}" stroke="var(--mut)" stroke-dasharray="3 3"/><text x="${X(.5)}" y="${HH - 5}" text-anchor="middle">Halvlek 1</text><text x="${X(1.5)}" y="${HH - 5}" text-anchor="middle">Halvlek 2</text>`;
+  g += tos.map((o) => `<circle cx="${X(o.x)}" cy="${t + 8}" r="8" fill="${o.s === 'h' ? 'var(--red)' : 'var(--opp)'}"/><text x="${X(o.x)}" y="${t + 12}" text-anchor="middle" style="fill:#fff;font-weight:700">T</text>`).join('');
+  return `<svg viewBox="0 0 ${W} ${HH}" role="img" aria-label="Poängförlopp, slutresultat ${m.h}–${m.o}">${g}<path d="${pa('a')}" fill="none" stroke="var(--opp)" stroke-width="2.5"/><path d="${pa('h')}" fill="none" stroke="var(--red)" stroke-width="3"/></svg>`;
+}
+function cupMatch(c, l, m, li, mi) {
+  const D = cupStat(m), saknas = D.rows('a').some((r) => r.nr === 'x');
+  $('#cuplead').innerHTML = `Mot <b>${esc(m.mot)}</b>`;
+  $('#cupsub').textContent = `${cupDag(m.d)} kl. ${m.t}, ${m.hall}`;
+  const tab = (sd) => `<div class="scroll"><table class="sticky"><thead><tr>${sd === 'h' ? '<th class="l">Spelare</th><th>Nr</th>' : '<th class="l">Spelare</th>'}<th>Poäng</th><th>1p</th><th>2p</th><th>3p</th><th>Fouls</th></tr></thead><tbody>${D.rows(sd).map((r) => `<tr><td class="l">${esc(sd === 'h' ? l.sp[r.nr] || 'Nr ' + r.nr : r.nr === 'x' ? 'Utan nummer' : 'Nr ' + r.nr)}</td>${sd === 'h' ? `<td>${esc(r.nr)}</td>` : ''}<td class="s">${r.p}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td>${r.f}${r.x ? ` <small>(1 ${r.x})</small>` : ''}</td></tr>`).join('')}</tbody></table></div>`;
+  const rad = (n, h, a, s) => `<tr><td class="l">${n}</td><td class="${s ? 's' : ''}">${h}</td><td class="${s ? 's' : ''}">${a}</td></tr>`;
+  const nav = (i, t) => l.m[i] && l.m[i].url ? `<a href="${l.m[i].url}">${t}</a>` : '<span></span>';
+  return `<div class="grid">
+    <div class="card w"><span class="cupf ${arSlut(m) ? '' : 'g'}">${arSlut(m) ? 'Slutspel' : 'Gruppspel'}</span><div class="sb"><div><span class="t">Högsbo</span><span class="n h">${m.h}</span></div><span class="x">–</span><div><span class="t">${esc(m.mot)}</span><span class="n">${m.o}</span></div></div><p class="meta">${esc(m.steg)}</p></div>
+    <div class="card"><h2>Poängförlopp</h2><div class="leg"><span><i class="sw-h"></i>Högsbo</span><span><i class="sw-m"></i>${esc(m.mot)}</span>${D.T.h + D.T.a ? '<span><b class="tom">T</b>Timeout</span>' : ''}</div>${cupLinje(m, D)}</div>
+    <div class="card"><h2>Matchstatistik</h2><div class="scroll"><table><thead><tr><th class="l"></th><th>Högsbo</th><th>Mot</th></tr></thead><tbody>${rad('Halvlek 1', ...D.H[0])}${rad('Halvlek 2', ...D.H[1])}${rad('Slutresultat', m.h, m.o, 1)}${rad('Straffkast i mål (1p)', D.sum('h', 1), D.sum('a', 1))}${rad('Tvåpoängare', D.sum('h', 2), D.sum('a', 2))}${rad('Trepoängare', D.sum('h', 3), D.sum('a', 3))}${rad('Fouls', D.sum('h', 'f'), D.sum('a', 'f'))}${rad('Timeouts', D.T.h, D.T.a)}</tbody></table></div></div>
+    <div class="card"><h2>Högsbos spelare</h2><p class="note">Spelare som gjort poäng eller fått en foul. Övriga i laget finns inte i matchloggen.${D.rows('h').some((r) => !l.sp[r.nr]) ? ' Namnet saknas för spelare som bara visas med nummer.' : ''}</p>${tab('h')}</div>
+    <div class="card"><h2>${esc(m.mot)}</h2><p class="note">Visas med tröjnummer.${saknas ? ' Målskyttarnas nummer är inte registrerade i den här matchen.' : ''}</p>${tab('a')}</div></div>
+    <div class="cupnav">${nav(mi - 1, '← Förra matchen')}${nav(mi + 1, 'Nästa match →')}</div><a class="cupbk" href="#lundaspelen-${c.ar}-${li + 1}">← ${esc(l.n)} ${c.ar}</a>`;
+}
+function showCup([, y, nr, mn]) {
   const c = CUP.find((x) => String(x.ar) === y) || CUP[0], l = c.lag[nr - 1];
   curView = 'cup';
   ['sasong', 'match', 'spelare', 'tabell', 'djup'].forEach((k) => { $('#v-' + k).hidden = true; });
@@ -915,6 +959,8 @@ function showCup([, y, nr]) {
   $('#cupp').textContent = `Lundaspelen ${c.ar} · ${c.klass} · ${l ? l.g : 'Lund, 2–5 januari'}`;
   document.title = `${l ? l.n : 'Högsbo Basket F13'}, Lundaspelen ${c.ar}`;
   $('#cupy').innerHTML = CUP.map((x) => `<a href="#lundaspelen-${x.ar}"${x === c ? ' aria-current="page"' : ''}>${x.ar}</a>`).join('');
+  const mt = l && l.m[mn - 1];
+  if (mt && mt.url) { document.title = `${l.n} mot ${mt.mot}, Lundaspelen ${c.ar}`; $('#cupt').innerHTML = cupMatch(c, l, mt, nr - 1, mn - 1); return; }
   if (l) { $('#cupt').innerHTML = cupLag(c, l) + `<a class="cupbk" style="margin-top:12px" href="#lundaspelen-${c.ar}">← Alla lag ${c.ar}</a>`; return; }
   const alla = c.lag.flatMap((x) => x.m).sort((a, b) => (a.d + a.t).localeCompare(b.d + b.t));
   $('#cuplead').innerHTML = `<b>${c.lag.length} Högsbolag</b> i ${esc(c.klass)}`;
