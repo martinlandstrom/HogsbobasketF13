@@ -59,7 +59,7 @@ nav.tabs button[aria-selected=true]{opacity:1;border-bottom-color:#fff}
   <button id="t-match" role="tab" aria-selected="false" data-v="match">Match</button>
   <button id="t-tabell" role="tab" aria-selected="false" data-v="tabell">Tabell</button>
   <button id="t-djup" role="tab" aria-selected="false" data-v="djup">Analys</button>
-</div></nav>
+</div><div class="wrap" id="ledsea" role="group" aria-label="Välj säsong för spelarstatistiken" style="display:none"></div></nav>
 
 <style>
 main.wrap{padding-top:28px;padding-bottom:40px}
@@ -692,7 +692,7 @@ $('#spsel').addEventListener('change', (e) => { spM = e.target.value; renderSpd(
 $('#spdt').addEventListener('click', (e) => { const tr = e.target.closest('tr[data-tm]'); if (tr) location.hash = tr.dataset.tm; });
 
 function renderTeam() {
-if (seasonOf(T) !== S || !$('.sw').children.length) { S = seasonOf(T); spF = SK().length > 1 ? 'bada' : SK()[0]; spSel = null; buildSeason(); renderSpelare(); renderSpd(); }
+if (seasonOf(T) !== S || !$('.sw').children.length) { S = seasonOf(T); spF = SK().length > 1 ? 'bada' : SK()[0]; if (curView !== 'spelare') spSel = null; buildSeason(); renderSpelare(); renderSpd(); }
 D = ALL[T]; M = D.matcher; last = M[M.length - 1];
 if (!M.some((m) => m.match_id === sel)) sel = last.match_id;
 $('#tname').textContent = D.team; $('#tserie').textContent = D.serie; $('#tklass').textContent = D.klass || 'Flickor U14'; $('#tserieh').textContent = D.serie;
@@ -847,6 +847,10 @@ function view(v, scroll) {
   const isM = v === 'match';
   ['sasong', 'match', 'spelare', 'tabell', 'djup'].forEach((k) => { $('#v-' + k).hidden = k !== v; $('#t-' + k).setAttribute('aria-selected', k === v); });
   const sp = v === 'spelare';
+  // Ledare: säsongerna i stället för flikarna, säsongsknapparna överst leder tillbaka till lagsidorna
+  $('nav.tabs [role=tablist]').style.display = sp ? 'none' : ''; $('#ledsea').style.display = sp ? '' : 'none';
+  $('#ledsea').innerHTML = SEASONS.map((x) => `<button data-ls="${x[4] || x[1][0][0]}" aria-selected="${x === S}">${esc(x[0])}</button>`).join('');
+  document.querySelectorAll('#sea button[data-s]').forEach((b) => b.setAttribute('aria-pressed', !sp && b.dataset.s === S[0]));
   $('.sw').style.display = sp || S[1].length < 2 ? 'none' : '';
   $('#tname').textContent = sp ? 'Högsbo Basket F13' : D.team;
   $('#tserie').textContent = sp ? S[3] : D.serie;
@@ -991,10 +995,11 @@ function route() {
   view(curView);
 }
 const go = (id) => { sel = id; location.hash = T + '-m' + id; };
-document.querySelectorAll('nav.tabs button').forEach((b) => b.addEventListener('click', () => { location.hash = T + '-' + (b.dataset.v === 'match' ? 'm' + sel : b.dataset.v); }));
+$('#ledsea').addEventListener('click', (e) => { const b = e.target.closest('button[data-ls]'); if (b) location.hash = (b.dataset.ls) + '-spelare'; });
+document.querySelectorAll('nav.tabs button[data-v]').forEach((b) => b.addEventListener('click', () => { location.hash = T + '-' + (b.dataset.v === 'match' ? 'm' + sel : b.dataset.v); }));
 $('.sw').addEventListener('click', (e) => { const b = e.target.closest('button[data-t]'); if (b && b.dataset.t !== T) { sel = null; location.hash = b.dataset.t + '-' + (curView === 'match' ? 'match' : curView); } });
-$('#sea').addEventListener('click', (e) => { if (e.target.closest('#t-spelare')) location.hash = T + '-spelare'; });
-$('#sea').addEventListener('click', (e) => { const b = e.target.closest('button[data-s]'); if (!b || (b.dataset.s === S[0] && curView !== 'cup')) return; const s = SEASONS.find(([x]) => x === b.dataset.s); sel = null; location.hash = (s[4] || s[1][0][0]) + '-' + (curView === 'cup' ? 'sasong' : curView); });
+$('#sea').addEventListener('click', (e) => { if (e.target.closest('#t-spelare') && curView !== 'spelare') location.hash = (SEASONS[0][4] || SEASONS[0][1][0][0]) + '-spelare'; });
+$('#sea').addEventListener('click', (e) => { const b = e.target.closest('button[data-s]'); if (!b || (b.dataset.s === S[0] && curView !== 'cup' && curView !== 'spelare')) return; const s = SEASONS.find(([x]) => x === b.dataset.s); sel = null; location.hash = (s[4] || s[1][0][0]) + '-' + (curView === 'cup' || curView === 'spelare' ? 'sasong' : curView); });
 $('#sea').addEventListener('click', (e) => { if (e.target.closest('#t-cup')) location.hash = 'lundaspelen-' + CUP[0].ar; });
 $('#sel').addEventListener('change', (e) => go(e.target.value));
 document.addEventListener('click', (e) => { const t = e.target.closest('[data-m]'); if (t) go(t.dataset.m); });
