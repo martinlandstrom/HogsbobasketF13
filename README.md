@@ -10,6 +10,8 @@ Sidan visas på GitHub Pages: https://martinlandstrom.github.io/HogsbobasketF13/
 - **Tabell:** serietabellen
 - **Analys:** har timeouts någon effekt på motståndarens poängsviter?
 
+- **Lundaspelen:** egna sidor för Högsbolagen 2025, 2026 och 2027 med spelschema, resultat och grupptabeller
+
 Data kommer från matchloggar och laguppställningar i Profixio. Högsbos spelare visas med förnamn och efternamnsinitial, motståndarnas spelare med tröjnummer.
 
 Hela sidan är en fristående fil, `index.html`.
