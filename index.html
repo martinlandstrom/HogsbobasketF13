@@ -121,7 +121,7 @@ th[aria-sort=descending] button::after{content:" ▾"}th[aria-sort=ascending] bu
   <p class="lead" id="lead"></p>
   <p class="sub" id="leadsub"></p>
   <div class="kpis" id="kpis"></div>
-  <div class="card" id="alla" style="margin-bottom:16px" hidden><h2>Lagen var för sig</h2><p class="note"><span id="allanote"></span> Lagen spelar i olika serier och på olika nivå, så vinster och poängskillnad jämförs bäst lag för lag här. Kvartar, sviter, hemma och borta och timeouts (fliken Analys) räknas på alla matcher, vilket ger ett säkrare underlag. Tryck på ett lag för att se det.</p><div class="scroll"><table class="sticky"><thead><tr><th class="l">Lag</th><th>Matcher</th><th>Vinster</th><th>Gjorda</th><th>Insläppta</th><th>+/−</th><th>Tabell</th></tr></thead><tbody id="allat"></tbody></table></div><p class="note" style="margin-top:8px">Gjorda, insläppta och +/− är snitt per match. Tabell är placeringen i lagets senaste serie.</p></div>
+  <div class="card" id="alla" style="margin-bottom:16px" hidden><h2>Lagen var för sig</h2><p class="note"><span id="allanote"></span> Lagen spelar i olika serier och på olika nivå, så vinster och poängskillnad jämförs bäst lag för lag här. Kvartar, sviter, hemma och borta och timeouts (fliken Analys) räknas på alla matcher, vilket ger ett säkrare underlag. Tryck på ett lag för att se det.</p><div class="scroll"><table class="sticky"><thead><tr><th class="l">Lag</th><th>Matcher</th><th>Vinster</th><th>P</th><th>Gjorda</th><th>Insläppta</th><th>+/−</th><th>Tabell</th></tr></thead><tbody id="allat"></tbody></table></div><p class="note" style="margin-top:8px">P är tabellpoäng i lagets alla serier under säsongen, 2 per vinst. Gjorda, insläppta och +/− är snitt per match. Tabell är placeringen i lagets senaste serie.</p></div>
   <div class="grid">
     <div class="card"><h2>Poäng per kvart</h2><p class="note">Snitt per match.<span id="qnote"></span></p>
       <div class="leg"><span><i class="sw-h"></i>Högsbo gjorda</span><span><i class="sw-m"></i>Insläppta</span></div>
@@ -272,8 +272,8 @@ th[aria-sort=descending] button::after{content:" ▾"}th[aria-sort=ascending] bu
   </div>
 </section>
 <section id="v-tabell" hidden>
-  <div class="card"><h2 id="tserieh"></h2><p class="note">Serietabell från Profixio. Form visar de fem senaste matcherna, äldst till vänster. Svit är antal vinster (+) eller förluster (−) i rad.</p>
-    <div class="scroll"><table class="sticky tt"><thead><tr><th class="l">Lag</th><th>M</th><th>V</th><th>F</th><th>Vinst%</th><th>Gjorda</th><th>Insl.</th><th>+/−</th><th class="l">Form</th><th>Svit</th></tr></thead><tbody id="tt"></tbody></table></div></div>
+  <div class="card"><h2 id="tserieh"></h2><p class="note">Serietabell från Profixio. P är poäng, 2 per vinst.<span id="tpnot"></span> Form visar de fem senaste matcherna, äldst till vänster. Svit är antal vinster (+) eller förluster (−) i rad.</p>
+    <div class="scroll"><table class="sticky tt"><thead><tr><th class="l">Lag</th><th>M</th><th>V</th><th>F</th><th>P</th><th>Vinst%</th><th>Gjorda</th><th>Insl.</th><th>+/−</th><th class="l">Form</th><th>Svit</th></tr></thead><tbody id="tt"></tbody></table></div></div>
   <div id="ttx"></div>
 </section>
 <style>
@@ -418,7 +418,7 @@ function renderAlla() {
   if (!isAlla(T)) return;
   const rows = D.alla.map((k) => {
     const X = ALL[k], t = X.hemma_borta.find((r) => r.del_ === 'Totalt'), TB = X.tabeller || [{serie: X.serie, rows: X.tabell}], tb = TB[TB.length - 1], me = tb.rows.find((r) => r.lag === X.team);
-    return `<tr class="c" data-lag="${k}"><td class="l s"><span class="lg ${TI(k).c}">${esc(TI(k).b)}</span> ${esc(TI(k).full)}<small style="display:block;color:var(--mut)">${esc(X.serie)}</small></td><td>${t.matcher}</td><td>${t.vinster}</td><td>${esc(f1(t.gjorda_snitt))}</td><td>${esc(f1(t.inslappta_snitt))}</td><td class="${t.gjorda_snitt >= t.inslappta_snitt ? 'pos' : 'neg'}">${esc(sgn(Math.round((t.gjorda_snitt - t.inslappta_snitt) * 10) / 10))}</td><td>${me ? `${me.plats} av ${tb.rows.length}` : '–'}</td></tr>`;
+    return `<tr class="c" data-lag="${k}"><td class="l s"><span class="lg ${TI(k).c}">${esc(TI(k).b)}</span> ${esc(TI(k).full)}<small style="display:block;color:var(--mut)">${esc(X.serie)}</small></td><td>${t.matcher}</td><td>${t.vinster}</td><td class="s">${TB.reduce((a, x) => a + 2 * (x.rows.find((r) => r.lag === X.team) || {v: 0}).v, 0)}</td><td>${esc(f1(t.gjorda_snitt))}</td><td>${esc(f1(t.inslappta_snitt))}</td><td class="${t.gjorda_snitt >= t.inslappta_snitt ? 'pos' : 'neg'}">${esc(sgn(Math.round((t.gjorda_snitt - t.inslappta_snitt) * 10) / 10))}</td><td>${me ? `${me.plats} av ${tb.rows.length}` : '–'}</td></tr>`;
   });
   $('#allat').innerHTML = rows.join('');
   $('#allanote').textContent = `Alla ${D.alla.length} lag ihop, ${D.matcher.length} matcher.` + (D.derby ? ` Matcherna mellan Högsbos egna lag (${D.derby} st) räknas en gång för varje lag, precis som i lagens egen statistik.` : '') + (S[0] === '2024/25' ? ' På hösten fanns ett gemensamt F13-lag. Inför våren delades truppen i röd och vit, och ingen spelade i båda vårlagen.' : '');
@@ -739,6 +739,7 @@ $('#ml').innerHTML = MLHTML();
 $('#hb').innerHTML = HBHTML();
 const TB = D.tabeller || [{serie: D.serie, rows: D.tabell}];
 $('#tserieh').textContent = TB[0].serie; $('#tt').innerHTML = TTHTML(TB[0].rows, TB[0].team);
+$('#tpnot').textContent = S[0] === '2026/27' ? ' I år rangordnar Profixio på vinstprocent och visar inga poäng, så de är uträknade här.' : '';
 $('#ttx').innerHTML = TB.slice(1).map((t) => `<div class="card" style="margin-top:16px"><h2>${esc(t.serie)}</h2><div class="scroll"><table class="sticky tt">${$('#v-tabell thead').outerHTML}<tbody>${TTHTML(t.rows, t.team)}</tbody></table></div></div>`).join('');
 const MON = ['jan', 'feb', 'mar', 'apr', 'maj', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dec'];
 $('#saknas').hidden = !D.saknas; $('#saknas').textContent = D.saknas ? 'Inte med i statistiken: ' + D.saknas.map((x) => `${+x.datum.slice(8)} ${MON[+x.datum.slice(5, 7) - 1]} ${x.hemma.replace(D.team, 'Högsbo')}–${x.borta.replace(D.team, 'Högsbo')} ${x.res.replace('-', '–')} (${x.orsak})`).join(', ') + '. Matchen räknas i serietabellen.' : '';
@@ -749,7 +750,7 @@ const MLHTML = () => M.slice().reverse().map((m) => `<button class="mr" data-m="
 const HBHTML = () => D.hemma_borta.map((r) => `<tr><td class="l s">${esc(r.del_)}</td><td>${r.matcher}</td><td>${r.vinster}</td><td>${esc(f1(r.gjorda_snitt))}</td><td>${esc(f1(r.inslappta_snitt))}</td><td>${esc(f1(r.fouls_snitt))}</td></tr>`).join('');
 
 // ---- Tabell ----
-const TTHTML = (rows = D.tabell, team = D.team) => rows.map((r) => `<tr class="${r.lag === team ? 'me' : ''}"><td class="l">${r.plats}. <span class="fn">${esc(r.lag)}</span><span class="sn">${esc(r.kort)}</span></td><td>${r.m}</td><td>${r.v}</td><td>${r.f}</td><td>${esc(r.pct.replace('.', ','))}</td><td>${r.gjorda}</td><td>${r.inslappta}</td><td>${esc(sgn(r.diff))}</td><td class="l"><span class="form">${r.form.split(' ').map((x) => `<i class="${x === 'V' ? 'V' : 'F'}">${x === 'V' ? 'V' : 'F'}</i>`).join('')}</span></td><td>${esc(sgn(r.svit))}</td></tr>`).join('');
+const TTHTML = (rows = D.tabell, team = D.team) => rows.map((r) => `<tr class="${r.lag === team ? 'me' : ''}"><td class="l">${r.plats}. <span class="fn">${esc(r.lag)}</span><span class="sn">${esc(r.kort)}</span></td><td>${r.m}</td><td>${r.v}</td><td>${r.f}</td><td class="s">${2 * r.v}</td><td>${esc(r.pct.replace('.', ','))}</td><td>${r.gjorda}</td><td>${r.inslappta}</td><td>${esc(sgn(r.diff))}</td><td class="l"><span class="form">${r.form.split(' ').map((x) => `<i class="${x === 'V' ? 'V' : 'F'}">${x === 'V' ? 'V' : 'F'}</i>`).join('')}</span></td><td>${esc(sgn(r.svit))}</td></tr>`).join('');
 
 // ---- Match ----
 let steps = [];
@@ -926,7 +927,7 @@ function cupLag(c, l) {
   $('#cupsub').textContent = l.slut ? l.slut + '.' : '';
   return `<div class="grid">${sp.length ? `<div class="kpis w" style="grid-column:1/-1;margin:0">${[[sp.length, 'Matcher'], [v, 'Vinster'], [f1(Math.round(g / sp.length * 10) / 10), 'Gjorda per match'], [f1(Math.round(i / sp.length * 10) / 10), 'Insläppta per match']].map(([a, b]) => `<div class="kpi"><b>${a}</b><span>${b}</span></div>`).join('')}</div>` : ''}
     <div class="card"><span class="cupf g">Gruppspel</span><h2>${esc(l.g)}</h2><p class="note">${gm.some((m) => m.h != null) ? `${cupVL(gm)}. Högsbos poäng först. Tryck på en match för spelare och statistik.` : 'Alla i gruppen möter varandra en gång.'}</p>${cupLista(gm)}</div>
-    <div class="card"><span class="cupf g">Gruppspel</span><h2>${harTb ? 'Tabell' : 'Lagen i'} ${esc(l.g.toLowerCase())}</h2><div class="scroll"><table class="tt">${harTb ? `<thead><tr><th class="l">Lag</th><th>V</th><th>F</th><th>+/−</th><th>P</th></tr></thead>` : ''}<tbody>${l.tb.map((r, k) => { const [n, w, f, a, b, p] = r.split('|'); return `<tr class="${n === l.n ? 'me' : ''}"><td class="l" style="white-space:normal">${harTb ? `${k + 1}. ` : ''}${esc(n)}</td>${harTb ? `<td>${w}</td><td>${f}</td><td>${esc(sgn(a - b))}</td><td class="s">${p}</td>` : ''}</tr>`; }).join('')}</tbody></table></div>${harTb ? '<p class="note" style="margin-top:8px">Bara gruppmatcherna räknas i tabellen.</p>' : ''}</div>
+    <div class="card"><span class="cupf g">Gruppspel</span><h2>${harTb ? 'Tabell' : 'Lagen i'} ${esc(l.g.toLowerCase())}</h2><div class="scroll"><table class="sticky tt"><thead><tr><th class="l">Lag</th><th>M</th><th>V</th><th>F</th><th>P</th><th>Gjorda</th><th>Insl.</th><th>+/−</th></tr></thead><tbody>${l.tb.map((r, k) => { const [n, w = 0, f = 0, a = 0, b = 0, p = 0] = r.split('|').map((x, i) => i ? +x : x); return `<tr class="${n === l.n ? 'me' : ''}"><td class="l">${harTb ? `${k + 1}. ` : ''}${esc(n)}</td><td>${w + f}</td><td>${w}</td><td>${f}</td><td class="s">${p}</td><td>${a}</td><td>${b}</td><td>${esc(sgn(a - b))}</td></tr>`; }).join('')}</tbody></table></div><p class="note" style="margin-top:8px">P är poäng, 2 per vinst. ${harTb ? 'Bara gruppmatcherna räknas i tabellen.' : 'Tabellen fylls i när matcherna spelats.'}</p></div>
     ${sm.length ? `<div class="card w"><span class="cupf">Slutspel</span><h2>${esc(sm[0].steg.split(',')[0])}</h2><p class="note">${cupVL(sm)}. Högsbos poäng först. Den som förlorar är utslagen. Tryck på en match för spelare och statistik.</p>${cupLista(sm)}</div>` : ''}
     ${l.vag && !sm.length ? `<div class="card w"><span class="cupf">Slutspel</span><h2>Vägen vidare</h2><p class="note">Slutspelet börjar måndag 4 januari. Placeringen i gruppen avgör vilket slutspel laget går till och vem de möter först.</p>${cupVag(l)}</div>` : ''}</div>`;
 }
