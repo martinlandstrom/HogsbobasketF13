@@ -124,6 +124,10 @@ def kontroll(a):
         for v in g.evaluate("[...document.querySelectorAll('[data-sch]')].map(b=>b.dataset.sch)"):
             g.click(f'[data-sch="{v}"]')
             if g.locator('.schd').count() != 4 or g.locator('.schr').count() < 4 or g.evaluate('document.documentElement.scrollWidth') > 390: er.append('fel i schemat, val ' + v)
+        for d in ('2027-01-02', '2027-01-03', '2027-01-04', '2027-01-05'):
+            g.click(f'[data-schd="{d}"]')
+            if g.locator('.schd').count() != 1: er.append('fel i schemat, dag ' + d)
+        g.click('[data-schd=""]')
         g.evaluate("location.hash='alla-sasong'"); g.wait_for_timeout(200)
         if not g.is_visible('#lead'): er.append('säsongssidan visas inte')
     if er: sys.exit('FEL: ' + '; '.join(er))

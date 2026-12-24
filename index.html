@@ -343,6 +343,7 @@ details p,details li{color:var(--mut);font-size:15px}
   a.cupc{display:block;color:inherit;text-decoration:none}a.cupc strong{display:block;margin-top:6px}a.cupc .go{color:var(--red);font-weight:700;display:block;margin-top:8px}
   .f-eg{--f:#d42222;--fb:light-dark(#fdecec,#331a1c)}.f-gu13{--f:#1d5fc4;--fb:transparent}.f-bu14{--f:#17783f;--fb:transparent}
   .schv{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}.schv button{display:flex;align-items:center;gap:7px;border:2px solid var(--line);background:var(--card);color:var(--ink);font-family:var(--hd);font-weight:700;font-size:17px;padding:4px 13px;min-height:44px;border-radius:999px;cursor:pointer}.schv i,.schf i{width:12px;height:12px;border-radius:50%;background:var(--f);flex:none}.schv button[aria-pressed=true]{background:var(--f,var(--ink));border-color:var(--f,var(--ink));color:#fff}.schv button[data-sch=""][aria-pressed=true]{color:var(--card)}.schv button[aria-pressed=true] i{background:#fff}
+  .schdv{margin:0 0 14px}
   .schf{display:flex;flex-wrap:wrap;gap:4px 16px;margin:0 0 16px;font-size:14px;color:var(--mut)}.schf span{display:inline-flex;align-items:center;gap:6px}
   .schr{display:grid;grid-template-columns:62px minmax(0,1fr) auto;gap:4px 8px;align-items:center;padding:11px 12px;margin-top:8px;border-left:6px solid var(--f);border-radius:8px;background:var(--fb);box-shadow:inset 0 0 0 1px var(--line);color:inherit;text-decoration:none}.schr .t{font-family:var(--hd);font-weight:700;font-size:23px;line-height:1;font-variant-numeric:tabular-nums}.schr .mi strong{display:block;margin-top:3px;overflow-wrap:anywhere}.schr small{display:block;color:var(--mut);font-size:13px}.schr .sl{display:inline-block;background:var(--f);color:#fff;font-size:12px;font-weight:700;padding:1px 9px;border-radius:999px}.schr .re{font-family:var(--hd);font-size:26px;line-height:1;white-space:nowrap}.schr.mo{border-left-style:dashed}
   .sam{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;background:#ffd23f;color:#141416;border-radius:6px;padding:4px 12px;margin-top:5px;font-weight:700}.sam b{font-family:var(--hd);font-size:24px;line-height:1.15}
@@ -981,7 +982,8 @@ function cupMatch(c, l, m, li, mi) {
 CUPX.forEach((l) => { l.m = l.m.map((x) => { const [d, t, hall, mot, res, steg, id] = x.split('|'), [h, o] = res ? res.split('-').map(Number) : [null, null]; return {d, t, hall, mot, h, o, steg, id, url: ''}; }); });
 const SCHL = CUP27.map((l, k) => ({id: 'e' + (k + 1), namn: 'Lag ' + (k + 1), f: 'eg', l})).concat(CUPX.map((l) => { const nr = l.n.replace('Högsbo Basket', '').trim(); return {id: l.k.toLowerCase() + nr, namn: l.k + (nr ? ' lag ' + nr : ''), f: l.k.toLowerCase(), l}; }));
 const samling = (t) => { const [h, m] = t.split(':').map(Number), x = h * 60 + m - 45; return `${String(Math.floor(x / 60)).padStart(2, '0')}:${String(x % 60).padStart(2, '0')}`; };
-let schVal = null;
+let schVal = null, schDag = '';
+const SCHD = [['', 'Alla'], ['2027-01-02', 'Lör 2'], ['2027-01-03', 'Sön 3'], ['2027-01-04', 'Mån 4'], ['2027-01-05', 'Tis 5']];
 const schLag = () => { if (schVal === null) { schVal = ''; try { schVal = localStorage.getItem('lundaspelen-schema') || ''; } catch (e) {} } const v = SCHL.filter((x) => schVal === 'egna' ? x.f === 'eg' : x.id === schVal); if (!v.length) { schVal = ''; return SCHL; } return v; };
 const schSam = (t) => `<span class="sam">Samling <b>${samling(t)}</b></span>`;
 const schRad = (x, m) => `<${m.url ? `a href="${m.url}"` : 'div'} class="schr f-${x.f}"><span class="t">${esc(m.t)}</span><span class="mi"><span class="sl">${esc(x.namn)}</span><strong>${esc(m.mot)}</strong><small>${esc(m.hall)} · ${esc(m.steg)}</small></span>${m.h == null ? '' : `<b class="re ${m.h > m.o ? 'pos' : m.h < m.o ? 'neg' : ''}">${m.h}–${m.o}</b>`}${x.f === 'eg' && m.h == null ? schSam(m.t) : ''}</${m.url ? 'a' : 'div'}>`;
@@ -989,16 +991,18 @@ function showSchema() {
   const vis = schLag(), en = vis.length === 1 ? vis[0] : null, kn = (id, t, f) => `<button data-sch="${id}" class="${f ? 'f-' + f : ''}" aria-pressed="${id === schVal}">${f ? '<i></i>' : ''}${esc(t)}</button>`;
   $('#cuplead').innerHTML = '<b>Schema</b> dag för dag';
   $('#cupsub').textContent = 'Klockslaget till vänster är matchstart. Våra lag samlas 45 minuter innan.';
-  const dagar = ['2027-01-02', '2027-01-03', '2027-01-04', '2027-01-05'].map((d) => {
+  const dagar = SCHD.slice(1).map(([d]) => d).filter((d) => !schDag || d === schDag).map((d) => {
     const ms = vis.flatMap((x) => x.l.m.filter((m) => m.d === d).map((m) => [x, m])).sort((a, b) => a[1].t.localeCompare(b[1].t));
     const vantar = vis.filter((x) => !x.l.slut && !x.l.m.some(arSlut)), sp = d > '2027-01-03';
     const vag = d === '2027-01-04' && en && vantar.length ? `<p class="note">Slutspel. Placeringen i gruppen avgör vilken match som blir lagets första:</p>${en.l.vag.map((r, k) => { const [st, t, hall, mot] = r.split('|'); return `<div class="schr mo f-${en.f}"><span class="t">${t}</span><span class="mi"><span class="sl">Om ${['etta', 'tvåa', 'trea', 'fyra', 'femma'][k]}</span><strong>Mot ${esc(mot)}</strong><small>${esc(hall)} · ${esc(st)}</small></span>${en.f === 'eg' ? schSam(t) : ''}</div>`; }).join('')}` : '';
     const tom = !sp || vag ? '' : vantar.length ? `<p class="note">${d === '2027-01-04' ? 'Slutspel. Matcherna läggs in när grupperna är klara. Välj ett lag för att se möjliga matcher.' : 'Semifinaler och finaler. Matcherna läggs in när det är klart vilka lag som går vidare.'}</p>` : ms.length ? '' : '<p class="note">Inga matcher.</p>';
     return `<div class="card w schd"><h2>${esc(cupDag(d))}</h2>${ms.map(([x, m]) => schRad(x, m)).join('')}${vag}${tom}</div>`; }).join('');
   $('#cupt').innerHTML = `<div class="schv" role="group" aria-label="Välj lag" id="schv">${kn('', 'Alla lag')}${kn('egna', 'Våra lag', 'eg')}${SCHL.map((x) => kn(x.id, x.namn, x.f)).join('')}</div>
-    <p class="schf"><span class="f-eg"><i></i>Våra lag, GU14 (födda 2013)</span><span class="f-gu13"><i></i>GU13, flickor födda 2014</span><span class="f-bu14"><i></i>BU14, pojkar födda 2013</span></p><div class="grid">${dagar}</div>`;
+    <p class="schf"><span class="f-eg"><i></i>Våra lag, GU14 (födda 2013)</span><span class="f-gu13"><i></i>GU13, flickor födda 2014</span><span class="f-bu14"><i></i>BU14, pojkar födda 2013</span></p><div class="cupv schdv" role="group" aria-label="Välj dag" id="schdv">${SCHD.map(([d, t]) => `<button data-schd="${d}" aria-pressed="${d === schDag}"${d ? '' : ' aria-label="Alla dagar"'}>${t}</button>`).join('')}</div><div class="grid">${dagar}</div>`;
 }
 document.addEventListener('click', (e) => {
+  const dg = e.target.closest('[data-schd]');
+  if (dg) { schDag = dg.dataset.schd; showSchema(); $('#schdv [aria-pressed=true]').focus({preventScroll: true}); return; }
   const b = e.target.closest('[data-sch]'); if (!b) return;
   schVal = b.dataset.sch; try { localStorage.setItem('lundaspelen-schema', schVal); } catch (x) {}
   showSchema(); $('#schv [aria-pressed=true]').focus({preventScroll: true});
