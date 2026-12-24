@@ -216,6 +216,7 @@ th[aria-sort=descending] button::after{content:" ▾"}th[aria-sort=ascending] bu
 .seg{display:inline-flex;background:var(--line);border-radius:999px;padding:4px;margin:0 0 14px}
 .seg button{border:0;background:none;font-family:var(--hd);font-weight:700;font-size:18px;text-transform:uppercase;padding:6px 18px;min-height:44px;border-radius:999px;cursor:pointer;color:var(--mut)}
 .seg button[aria-pressed=true]{background:var(--red);color:#fff}
+@media(max-width:600px){.seg{display:flex}.seg button{flex:1 1 auto;padding:6px 4px;font-size:16px}}
 .lg{display:inline-block;font-size:11px;font-weight:700;padding:1px 6px;border-radius:999px;margin-right:3px;border:1px solid var(--red)}
 .lg.r{background:var(--red);color:#fff}.lg.re{background:#1d1d1f;border-color:#1d1d1f;color:#fff}.lg.v{background:var(--card);color:var(--red)}
 #sp tbody tr{cursor:pointer}#sp tbody tr.on td{background:light-dark(#fde8e8,#3a1517);font-weight:700}
@@ -423,9 +424,22 @@ function renderAlla() {
   $('#allanote').textContent = `Alla ${D.alla.length} lag ihop, ${D.matcher.length} matcher.` + (D.derby ? ` Matcherna mellan Högsbos egna lag (${D.derby} st) räknas en gång för varje lag, precis som i lagens egen statistik.` : '') + (S[0] === '2024/25' ? ' På hösten fanns ett gemensamt F13-lag. Inför våren delades truppen i röd och vit, och ingen spelade i båda vårlagen.' : '');
 }
 document.addEventListener('click', (e) => { const tr = e.target.closest('tr[data-lag]'); if (tr) location.hash = tr.dataset.lag + '-sasong'; });
-const SK = () => S[1].map(([k]) => k);
+const SK = () => ledAll ? SEASONS.flatMap((x) => x[1].map(([k]) => k)) : S[1].map(([k]) => k);
+// Ledare, alla säsonger ihop: lagen grupperas på namn (Röd, Vit, F13, Region) över säsongerna
+let ledAll = false;
+const LG = [['Röd', 'R', 'r'], ['Vit', 'V', 'v'], ['F13', 'F13', 're'], ['Region', 'Re', 're']];
+const lgOf = (t) => LG.find(([n]) => TI(t).n.split(' ')[0] === n) || LG[2];
+const seaOf = (t) => (SEASONS.find((x) => x[1].some(([k]) => k === t)) || ['?'])[0].replace(/20(\d\d)/, '$1');
+const LF = () => SK().filter((t) => spF === 'bada' || spF === t || (ledAll && lgOf(t)[0] === spF));
+const lagNamn = (t) => ledAll ? `${TI(t).n} ${seaOf(t)}` : TI(t).n;
+const lagMarken = (r) => ledAll ? LG.map(([n, b, c]) => { const v = SK().filter((k) => lgOf(k)[0] === n).reduce((a, k) => a + (r[k] || 0), 0); return v ? `<span class="lg ${c}">${b} ${v}</span>` : ''; }).join('') : SK().map((k) => r[k] ? `<span class="lg ${TI(k).c}">${esc(TI(k).b)} ${r[k]}</span>` : '').join('');
 const TI = (t) => { if (ALLA[t]) return {n: 'Alla', b: 'Alla', c: 'r', full: ALLA[t][2]}; const x = SEASONS.flatMap(([, ts]) => ts).find(([k]) => k === t) || [t, t, t, 'v', t]; return {n: x[1], b: x[2], c: x[3], full: x[4]}; };
 const seasonOf = (t) => ALLA[t] || SEASONS.find(([, ts]) => ts.some(([k]) => k === t)) || SEASONS[0];
+function ledAllBygg() {
+  $('.seg').innerHTML = [['bada', 'Alla']].concat(LG.map(([n]) => [n, n])).map(([k, n]) => `<button data-f="${k}" aria-pressed="${k === spF}">${esc(n)}</button>`).join('');
+  $('.seg').style.display = ''; $('#lgkey').textContent = 'R = röd, V = vit, F13 = F13, Re = Region';
+  $('#tsea').textContent = '2024-27'; $('#tklass').textContent = 'Flickor U13 och U14'; document.title = 'Högsbo Basket F13, statistik alla säsonger';
+}
 function buildSeason() {
   $('#sea').innerHTML = SEASONS.map(([s]) => `<button data-s="${esc(s)}" aria-pressed="${s === S[0]}">${esc(s)}</button>`).join('') + `<button id="t-cup" aria-pressed="false">Lundaspelen</button><button id="t-spelare" class="ledbtn" aria-selected="${curView === 'spelare'}">Ledare</button>`;
   $('.sw').innerHTML = (S[4] ? [[S[4], 'Alla']] : []).concat(S[1]).map(([k, n]) => `<button data-t="${k}" aria-pressed="${k === T}">${esc(n)}</button>`).join('');
@@ -487,10 +501,10 @@ function renderDjup() {
   const bar = (v, mx, c, t) => `<div class="b"><i style="width:${mx ? v / mx * 45 : 0}%;background:${c}"></i>${t}</div>`;
   const rows = [['Sviten fortsatte i snitt', med.fortsatte_snitt || 0, ut.fortsatte_snitt || 0, (v) => f1(v) + ' p'], ['Sviten bröts direkt', pct(med), pct(ut), (v) => v + ' %'], ['Högsbos andel av nästa 10 poäng', med.andel || 0, ut.andel || 0, (v) => v + ' %']];
   $('#djcmp').innerHTML = rows.map(([l, a, b, fm]) => { const mx = Math.max(a, b, 1); return `<div class="r"><span>${l}</span>${bar(a, mx, 'var(--red)', 'Med timeout: ' + fm(a))}${bar(b, mx, 'var(--opp)', 'Utan timeout: ' + fm(b))}</div>`; }).join('');
-  const sum = (k) => SK().reduce((acc, t) => { const x = ALL[t].to[k]; if (!x.n) return acc; acc.n += x.n; acc.b += x.brots_direkt; acc.e += x.egna; acc.m += x.mot; acc.f += x.fortsatte_snitt * x.n; return acc; }, {n: 0, b: 0, e: 0, m: 0, f: 0});
+  const sum = (k) => S[1].map(([x]) => x).reduce((acc, t) => { const x = ALL[t].to[k]; if (!x.n) return acc; acc.n += x.n; acc.b += x.brots_direkt; acc.e += x.egna; acc.m += x.mot; acc.f += x.fortsatte_snitt * x.n; return acc; }, {n: 0, b: 0, e: 0, m: 0, f: 0});
   const sm = sum('med'), su = sum('utan');
-  $('#djall').hidden = SK().length < 2 || isAlla(T);
-  if (SK().length > 1 && !isAlla(T)) $('#djall').textContent = `Alla lagen ${S[0]} tillsammans (${sm.n} timeouts): sviten fortsatte i snitt ${f1(Math.round(sm.f / sm.n * 10) / 10)} poäng med timeout och ${f1(Math.round(su.f / su.n * 10) / 10)} utan. Högsbos andel av nästa 10 poäng: ${Math.round(100 * sm.e / (sm.e + sm.m))} % med och ${Math.round(100 * su.e / (su.e + su.m))} % utan.`;
+  $('#djall').hidden = S[1].length < 2 || isAlla(T);
+  if (S[1].length > 1 && !isAlla(T)) $('#djall').textContent = `Alla lagen ${S[0]} tillsammans (${sm.n} timeouts): sviten fortsatte i snitt ${f1(Math.round(sm.f / sm.n * 10) / 10)} poäng med timeout och ${f1(Math.round(su.f / su.n * 10) / 10)} utan. Högsbos andel av nästa 10 poäng: ${Math.round(100 * sm.e / (sm.e + sm.m))} % med och ${Math.round(100 * su.e / (su.e + su.m))} % utan.`;
   const under = A.hogsbo.filter((r) => r.svit_mot >= 4);
   $('#djt').innerHTML = under.length ? under.map((r) => `<tr class="c" data-m="${esc(r.match_id)}"><td class="l">${esc(r.match)}</td><td class="l">${esc(r.kvart)}</td><td>${esc(r.stallning)}</td><td>${r.svit_mot}–0</td><td class="s ${r.fortsatte ? '' : 'pos'}">${r.fortsatte ? r.fortsatte + ' p' : 'Bröts'}</td><td>${r.nasta_egna}–${r.nasta_mot}</td></tr>`).join('') : '<tr><td class="l" colspan="6">Inga ännu.</td></tr>';
   $('#djbig').innerHTML = A.stora_motsviter.length ? A.stora_motsviter.map((r) => `<div class="run b" data-m="${esc(r.match_id)}" role="button" tabindex="0"><b>${r.poang}</b><div>${esc(r.match)}<small>${esc(r.kvart)} · ${esc(r.fran)} till ${esc(r.till)} · <span class="tg ${r.timeout ? 'ja' : A.saknas.includes(r.match_id) ? '' : 'nej'}">${r.timeout ? 'Timeout ' + esc(r.timeout) : A.saknas.includes(r.match_id) ? 'Timeouts saknas i Profixio' : 'Ingen timeout'}</span></small></div></div>`).join('') : '<p class="note">Inga motståndarsviter på 10+ poäng.</p>';
@@ -526,7 +540,7 @@ setInterval(ledCheck, 30000); document.addEventListener('visibilitychange', ledC
 try { sessionStorage.removeItem('ledpw'); } catch (e) {}
 function spGames(namn) {
   const out = [];
-  SK().filter((t) => spF === 'bada' || spF === t).forEach((t) => ALL[t].spelare_match.filter((r) => r.hogsbo && r.namn === namn).forEach((r) => {
+  LF().forEach((t) => ALL[t].spelare_match.filter((r) => r.hogsbo && r.namn === namn).forEach((r) => {
     const m = ALL[t].matcher.find((x) => x.match_id === r.match_id);
     out.push({...r, t, m});
   }));
@@ -539,7 +553,7 @@ function renderSpd() {
   const g = spGames(spSel);
   if (!g.length) { box.hidden = true; return; }
   box.hidden = false;
-  const lag = (t) => TI(t).n;
+  const lag = lagNamn;
   const tot = g.reduce((a, r) => a + r.poang, 0);
   $('#spdn').textContent = spSel; spdExtra(g); renderDev(spSel);
   $('#spds').textContent = `${g.length} matcher, ${tot} poäng, snitt ${f1(Math.round(tot / g.length * 10) / 10)}.`;
@@ -552,7 +566,7 @@ function renderSpd() {
 }
 function spRows() {
   const acc = {};
-  SK().filter((t) => spF === 'bada' || spF === t).forEach((t) => ALL[t].spelare_match.filter((r) => r.hogsbo).forEach((r) => {
+  LF().forEach((t) => ALL[t].spelare_match.filter((r) => r.hogsbo).forEach((r) => {
     const a = acc[r.namn] || (acc[r.namn] = {namn: r.namn, matcher: 0, poang: 0, p1: 0, p2: 0, p3: 0, fouls: 0, basta: 0, ...Object.fromEntries(SK().map((k) => [k, 0]))});
     a.matcher++; a.poang += r.poang; a.p1 += r.p1; a.p2 += r.p2; a.p3 += r.p3; a.fouls += r.fouls; a.basta = Math.max(a.basta, r.poang); a[t]++;
   }));
@@ -562,7 +576,7 @@ function spRows() {
 const r1 = (v) => Math.round(v * 10) / 10;
 function spCtx() {
   const info = {};
-  SK().filter((t) => spF === 'bada' || spF === t).forEach((t) => {
+  LF().forEach((t) => {
     const X = ALL[t], TB = X.tabeller || [{serie: X.serie, rows: X.tabell}];
     X.matcher.forEach((m) => {
       const tb = TB.find((x) => x.serie === m.serie) || TB[TB.length - 1];
@@ -576,7 +590,7 @@ function spCtx() {
 let sxK = 'andel', sxD = -1;
 function spXRows(I) {
   const acc = {};
-  SK().filter((t) => spF === 'bada' || spF === t).forEach((t) => ALL[t].spelare_match.filter((r) => r.hogsbo).forEach((r) => {
+  LF().forEach((t) => ALL[t].spelare_match.filter((r) => r.hogsbo).forEach((r) => {
     const x = I[t + r.match_id]; if (!x) return;
     const a = acc[r.namn] || (acc[r.namn] = {namn: r.namn, g: [], tp: 0});
     a.g.push({p: r.poang, d: x.m.datum + x.m.tid, fore: x.fore, typ: x.typ}); a.tp += x.m.hogsbo;
@@ -603,19 +617,19 @@ document.querySelectorAll('#spxt th').forEach((th) => th.addEventListener('click
 $('#spxt tbody').addEventListener('click', (e) => { const tr = e.target.closest('tr[data-p]'); if (!tr) return; spSel = tr.dataset.p; spM = null; renderSpelare(); renderSpd(); $('#spd').scrollIntoView({behavior: 'smooth', block: 'start'}); });
 function spdExtra(g) {
   const I = spCtx(), tot = g.reduce((s, r) => s + r.poang, 0), tp = g.reduce((s, r) => s + r.m.hogsbo, 0);
-  const per = SK().filter((t) => spF === 'bada' || spF === t).map((t) => { const x = g.filter((r) => r.t === t); return x.length ? `${TI(t).n} ${f1(r1(x.reduce((s, r) => s + r.poang, 0) / x.length))} (${x.length})` : ''; }).filter(Boolean);
+  const per = ledAll ? SEASONS.slice().reverse().map((z) => { const x = g.filter((r) => z[1].some(([k]) => k === r.t)); return x.length ? `${z[0].replace(/20(\d\d)/, '$1')} ${f1(r1(x.reduce((s, r) => s + r.poang, 0) / x.length))} (${x.length})` : ''; }).filter(Boolean) : LF().map((t) => { const x = g.filter((r) => r.t === t); return x.length ? `${TI(t).n} ${f1(r1(x.reduce((s, r) => s + r.poang, 0) / x.length))} (${x.length})` : ''; }).filter(Boolean);
   const fq = [1, 2, 3, 4].map((q) => g.reduce((s, r) => s + r['f_q' + q], 0));
   const best = g.slice().sort((a, b) => b.poang - a.poang)[0];
   const pq = [0, 1, 2, 3, 4, 5, 6].map((i) => g.reduce((s, r) => s + (r.pq ? r.pq[i] : 0), 0));
   const items = [['Andel av lagets poäng', (tp ? Math.round(100 * tot / tp) : 0) + ' %'], ['Poäng Q1 till Q4', pq.slice(0, 4).join(' ')], ['I sviter, bryter, jämnt slut', `${pq[4]} p · ${pq[5]} · ${pq[6]} p`], ['Bästa match', best ? `${best.poang} p` : '–'], ['Fouls Q1 till Q4', fq.join(' ')]];
-  if (per.length > 1) items.splice(1, 0, ['Snitt per lag', per.join(' · ')]);
+  if (per.length > 1) items.splice(1, 0, [ledAll ? 'Snitt per säsong' : 'Snitt per lag', per.join(' · ')]);
   $('#spx2').innerHTML = `<dl class="pm">${items.map(([k, v]) => `<div><dt>${k}</dt><dd style="font-size:${String(v).length > 12 ? 18 : 30}px">${esc(v)}</dd></div>`).join('')}</dl>`;
 }
 // ---- Ledare kvartar (patch_spelare_pq) ----
 let sqK = 'sv', sqD = -1;
 function renderSpQ() {
   const acc = {}; let tsv = 0, tbr = 0, tsl = 0;
-  SK().filter((t) => spF === 'bada' || spF === t).forEach((t) => ALL[t].spelare_match.filter((r) => r.hogsbo && r.pq).forEach((r) => {
+  LF().forEach((t) => ALL[t].spelare_match.filter((r) => r.hogsbo && r.pq).forEach((r) => {
     const a = acc[r.namn] || (acc[r.namn] = {namn: r.namn, n: 0, q: [0, 0, 0, 0], sv: 0, br: 0, sl: 0, p: 0});
     a.n++; a.p += r.poang; r.pq.slice(0, 4).forEach((v, i) => { a.q[i] += v; }); a.sv += r.pq[4]; a.br += r.pq[5]; a.sl += r.pq[6];
     tsv += r.pq[4]; tbr += r.pq[5]; tsl += r.pq[6];
@@ -673,12 +687,12 @@ function renderSpelare() {
   if (!ledOpen) return;
   renderSpX(); renderSpQ();
   const rows = spRows().sort((a, b) => spK === 'namn' ? spD * a.namn.localeCompare(b.namn, 'sv') : (spD * (a[spK] - b[spK]) || b.snitt - a.snitt || b.poang - a.poang || a.namn.localeCompare(b.namn, 'sv')));
-  const lagTxt = (spF === 'bada' ? S[2] : TI(spF).full) + ', säsongen ' + S[0];
+  const lagTxt = ledAll ? (spF === 'bada' ? 'alla lag' : spF === 'Region' ? 'Region' : spF === 'F13' ? 'F13' : 'F13 ' + spF.toLowerCase()) + ', alla säsonger' : (spF === 'bada' ? S[2] : TI(spF).full) + ', säsongen ' + S[0];
   $('#splead').innerHTML = `<b>${rows.length}</b> spelare i ${lagTxt}`;
   const top = rows.slice().sort((a, b) => b.poang - a.poang)[0], bs = rows.slice().sort((a, b) => b.basta - a.basta)[0], both = rows.filter((r) => SK().filter((k) => r[k] > 0).length > 1).length;
-  $('#spsub').textContent = top ? `Flest poäng: ${top.namn} (${top.poang}). Bästa enskilda match: ${bs.namn} (${bs.basta} poäng).` + (spF === 'bada' && SK().length > 1 ? ` ${both} spelare har spelat i mer än ett lag.` + (S[0] === '2024/25' ? ' Det beror på att höstens gemensamma lag delades i röd och vit på våren. Ingen spelade i båda vårlagen.' : '') : '') : '';
+  $('#spsub').textContent = top ? `Flest poäng: ${top.namn} (${top.poang}). Bästa enskilda match: ${bs.namn} (${bs.basta} poäng).` + (!ledAll && spF === 'bada' && SK().length > 1 ? ` ${both} spelare har spelat i mer än ett lag.` + (S[0] === '2024/25' ? ' Det beror på att höstens gemensamma lag delades i röd och vit på våren. Ingen spelade i båda vårlagen.' : '') : '') : '';
   document.querySelectorAll('.seg button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.f === spF));
-  $('#sp tbody').innerHTML = rows.map((r) => `<tr data-p="${esc(r.namn)}" class="${r.namn === spSel ? 'on' : ''}"><td class="l">${esc(r.namn)}</td><td class="l">${SK().map((k) => r[k] ? `<span class="lg ${TI(k).c}">${esc(TI(k).b)} ${r[k]}</span>` : '').join('')}</td><td>${r.matcher}</td><td>${r.poang}</td><td class="s">${esc(f1(r.snitt))}</td><td>${r.p1}</td><td>${r.p2}</td><td>${r.p3}</td><td>${r.fouls}</td><td>${esc(f1(r.fouls_snitt))}</td><td>${r.basta}</td></tr>`).join('');
+  $('#sp tbody').innerHTML = rows.map((r) => `<tr data-p="${esc(r.namn)}" class="${r.namn === spSel ? 'on' : ''}"><td class="l">${esc(r.namn)}</td><td class="l">${lagMarken(r)}</td><td>${r.matcher}</td><td>${r.poang}</td><td class="s">${esc(f1(r.snitt))}</td><td>${r.p1}</td><td>${r.p2}</td><td>${r.p3}</td><td>${r.fouls}</td><td>${esc(f1(r.fouls_snitt))}</td><td>${r.basta}</td></tr>`).join('');
 }
 document.querySelectorAll('#sp th').forEach((th) => th.addEventListener('click', () => {
   const k = th.dataset.k;
@@ -850,11 +864,11 @@ function view(v, scroll) {
   const sp = v === 'spelare';
   // Ledare: säsongerna i stället för flikarna, säsongsknapparna överst leder tillbaka till lagsidorna
   $('nav.tabs [role=tablist]').style.display = sp ? 'none' : ''; $('#ledsea').style.display = sp ? '' : 'none';
-  $('#ledsea').innerHTML = SEASONS.map((x) => `<button data-ls="${x[4] || x[1][0][0]}" aria-selected="${x === S}">${esc(x[0])}</button>`).join('');
+  $('#ledsea').innerHTML = `<button data-ls="allasasonger" aria-selected="${ledAll}">Alla</button>` + SEASONS.map((x) => `<button data-ls="${x[4] || x[1][0][0]}" aria-selected="${!ledAll && x === S}">${esc(x[0])}</button>`).join('');
   document.querySelectorAll('#sea button[data-s]').forEach((b) => b.setAttribute('aria-pressed', !sp && b.dataset.s === S[0]));
   $('.sw').style.display = sp || S[1].length < 2 ? 'none' : '';
   $('#tname').textContent = sp ? 'Högsbo Basket F13' : D.team;
-  $('#tserie').textContent = sp ? S[3] : D.serie;
+  $('#tserie').textContent = sp ? (ledAll ? 'Alla serier' : S[3]) : D.serie;
   if (isM) { showMatch(); drawLine(); }
   if (sp && !ledOpen) setTimeout(() => $('#ledpw').focus(), 50);
   if (scroll) window.scrollTo({top: 0});
@@ -986,11 +1000,17 @@ function cupChrome(on) {
 }
 function route() {
   const [t0, v0 = 'sasong'] = location.hash.slice(1).split('-');
-  const cup = t0 === 'lundaspelen';
-  const t = ALL[t0] ? t0 : cup && M ? T : (SEASONS[0][4] || 'rod');
+  const cup = t0 === 'lundaspelen', la = t0 === 'allasasonger' && v0 === 'spelare', byt = la !== ledAll;
+  const t = ALL[t0] ? t0 : (cup || la) && M ? T : (SEASONS[0][4] || 'rod');
+  ledAll = la;
   if (t !== T || !M) { T = t; renderTeam(); }
+  if (byt) {
+    spF = SK().length > 1 ? 'bada' : SK()[0];
+    if (la) ledAllBygg(); else { buildSeason(); $('#tklass').textContent = D.klass || 'Flickor U14'; }
+    renderSpelare(); renderSpd();
+  }
   if (cup) { showCup(location.hash.slice(1).split('-')); return; }
-  cupChrome(false); document.title = `Högsbo Basket F13, statistik ${S[0].replace('/', '-')}`;
+  cupChrome(false); if (!ledAll) document.title = `Högsbo Basket F13, statistik ${S[0].replace('/', '-')}`;
   if (/^m\d+$/.test(v0) && M.some((m) => m.match_id === v0.slice(1))) { sel = v0.slice(1); curView = 'match'; }
   else curView = ['match', 'spelare', 'tabell', 'djup'].includes(v0) ? v0 : 'sasong';
   view(curView);
