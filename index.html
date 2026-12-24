@@ -702,7 +702,7 @@ tot = D.hemma_borta.find((r) => r.del_ === 'Totalt');
 Q = D.kvart_sasong;
 const best = Math.max(...Q.map((q) => q.diff_snitt)), worst = Math.min(...Q.map((q) => q.diff_snitt));
 const qn = (v) => Q.filter((q) => q.diff_snitt === v).map((q) => q.kvart).join(' och ');
-$('#lead').innerHTML = `<b>${tot.vinster}</b> vinster på <b>${tot.matcher}</b> matcher`;
+$('#lead').innerHTML = `<b>${tot.vinster}</b> ${tot.vinster === 1 ? 'vinst' : 'vinster'} på <b>${tot.matcher}</b> matcher`;
 $('#leadsub').textContent = `Bästa kvarten i snitt är ${qn(best)} (${sgn(best)}), tyngsta är ${qn(worst)} (${sgn(worst)}).`;
 $('#kpis').innerHTML = [['matcher', 'Matcher'], ['vinster', 'Vinster'], ['gjorda_snitt', 'Gjorda per match'], ['inslappta_snitt', 'Insläppta per match'], ['fouls_snitt', 'Fouls per match']]
   .map(([k, l]) => `<div class="kpi"><b>${esc(f1(tot[k]))}</b><span>${l}</span></div>`).join('');
