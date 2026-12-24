@@ -333,6 +333,7 @@ details p,details li{color:var(--mut);font-size:15px}
   #sea{flex-wrap:wrap}
   #cupy{display:flex;gap:8px;margin:0 0 18px}#cupy a{font-family:var(--hd);font-weight:700;font-size:19px;padding:7px 18px;min-height:44px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);text-decoration:none}#cupy a[aria-current]{background:var(--red);border-color:var(--red);color:#fff}
   .cupm{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.cupm:last-child{border-bottom:0}.cupm small{display:block;color:var(--mut);font-size:13px}.cupm b{font-family:var(--hd);font-size:26px;line-height:1;white-space:nowrap}.cupm .t{font-weight:700;font-variant-numeric:tabular-nums}
+  .cupf{display:inline-block;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;padding:2px 9px;border-radius:999px;background:var(--red);color:#fff;margin-bottom:6px}.cupf.g{background:var(--opp);color:light-dark(#141416,#fff)}
   .cupd{font-size:19px;margin:16px 0 0}.cupd:first-of-type{margin-top:8px}
   a.cupc{display:block;color:inherit;text-decoration:none}a.cupc strong{display:block;margin-top:6px}a.cupc .go{color:var(--red);font-weight:700;display:block;margin-top:8px}
   .cupbk{display:inline-block;color:var(--red);font-weight:700;text-decoration:none;padding:4px 0 12px;min-height:40px}
@@ -868,7 +869,7 @@ const CUP = [
       '2027-01-03|11:25|Victoriastadion B|Danderyd basket||Grupp 2', '2027-01-03|20:15|Victoriastadion C|Hørsholm 79ers P13Hvid||Grupp 2'],
      tb: ['Högsbo Basket 3', 'Danderyd basket', 'Hørsholm 79ers P13Hvid', 'IK Eos Lund F14', 'Team Hamburg'],
      vag: ['A-slutspel, kvartsfinal|14:20|Victoriastadion B|vinnaren av tvåorna i grupp 4 och 5', 'A-slutspel, åttondelsfinal|08:50|Victoriastadion A|tvåan i grupp 3', 'B-slutspel, kvartsfinal|18:30|Victoriastadion C|vinnaren av fyrorna i grupp 4 och 5', 'B-slutspel, åttondelsfinal|08:50|Bollhuset B|fyran i grupp 3', 'C-slutspel, semifinal|19:10|Victoriastadion B|femman i grupp 3']}]},
-  {ar: 2026, klass: 'GU13', antal: 23, klar: true, info: '', lag: [
+  {ar: 2026, klass: 'GU13', antal: 23, klar: true, info: 'Ettan och tvåan i gruppen gick till A-slutspel, övriga till B-slutspel.', lag: [
     {n: 'Högsbo Basket röd', g: 'Grupp 4', slut: 'Fyra i gruppen, kvartsfinal i B-slutspelet', m: [
       '2026-01-02|12:25|Bollhuset B|Lobas|18-12|Grupp 4', '2026-01-02|19:30|Bollhuset B|Malbas BBK Lions 2|14-16|Grupp 4',
       '2026-01-03|14:15|Bollhuset B|BK Amager|17-26|Grupp 4', '2026-01-03|20:30|Bollhuset B|SISU|10-46|Grupp 4',
@@ -890,16 +891,19 @@ const CUP = [
 CUP.forEach((c) => c.lag.forEach((l) => { l.m = l.m.map((x) => { const [d, t, hall, mot, res, steg] = x.split('|'), [h, o] = res ? res.split('-').map(Number) : [null, null]; return {d, t, hall, mot, h, o, steg, lag: l.n}; }); }));
 const cupDag = (d) => { const s = new Date(d + 'T12:00').toLocaleDateString('sv-SE', {weekday: 'long', day: 'numeric', month: 'long'}); return s[0].toUpperCase() + s.slice(1); };
 const cupRad = (m, visaLag) => `<div class="cupm"><span class="t">${esc(m.t)}</span><span>${visaLag ? `<span class="lg r">${esc(m.lag.replace('Högsbo Basket', '').trim() || 'Högsbo')}</span> ` : ''}${esc(m.mot)}<small>${esc(m.steg)} · ${esc(m.hall)}</small></span><b class="${m.h == null ? '' : m.h > m.o ? 'pos' : m.h < m.o ? 'neg' : ''}">${m.h == null ? '' : `${m.h}–${m.o}`}</b></div>`;
+const arSlut = (m) => /slutspel/.test(m.steg);
+const cupVL = (ms) => { const sp = ms.filter((m) => m.h != null), v = sp.filter((m) => m.h > m.o).length; return `${v} ${v === 1 ? 'vinst' : 'vinster'} på ${sp.length} ${sp.length === 1 ? 'match' : 'matcher'}`; };
 const cupLista = (ms, visaLag) => [...new Set(ms.map((m) => m.d))].map((d) => `<h3 class="cupd">${esc(cupDag(d))}</h3>${ms.filter((m) => m.d === d).map((m) => cupRad(m, visaLag)).join('')}`).join('');
 function cupLag(c, l) {
   const sp = l.m.filter((m) => m.h != null), v = sp.filter((m) => m.h > m.o).length, g = sp.reduce((a, m) => a + m.h, 0), i = sp.reduce((a, m) => a + m.o, 0);
-  const harTb = l.tb[0].includes('|'), slut = l.m.some((m) => /slutspel/.test(m.steg));
+  const harTb = l.tb[0].includes('|'), gm = l.m.filter((m) => !arSlut(m)), sm = l.m.filter(arSlut);
   $('#cuplead').innerHTML = sp.length ? `<b>${v} ${v === 1 ? 'vinst' : 'vinster'}</b> på ${sp.length} ${sp.length === 1 ? 'match' : 'matcher'}` : `<b>${l.m.length} gruppmatcher</b> i ${esc(l.g.toLowerCase())}`;
   $('#cupsub').textContent = l.slut ? l.slut + '.' : '';
   return `<div class="grid">${sp.length ? `<div class="kpis w" style="grid-column:1/-1;margin:0">${[[sp.length, 'Matcher'], [v, 'Vinster'], [f1(Math.round(g / sp.length * 10) / 10), 'Gjorda per match'], [f1(Math.round(i / sp.length * 10) / 10), 'Insläppta per match']].map(([a, b]) => `<div class="kpi"><b>${a}</b><span>${b}</span></div>`).join('')}</div>` : ''}
-    <div class="card"><h2>Matcher</h2>${sp.length ? '<p class="note">Högsbos poäng först.</p>' : ''}${cupLista(l.m)}</div>
-    <div class="card"><h2>${esc(l.g)}</h2><div class="scroll"><table class="tt">${harTb ? `<thead><tr><th class="l">Lag</th><th>V</th><th>F</th><th>+/−</th><th>P</th></tr></thead>` : ''}<tbody>${l.tb.map((r) => { const [n, w, f, a, b, p] = r.split('|'); return `<tr class="${n === l.n ? 'me' : ''}"><td class="l" style="white-space:normal">${esc(n)}</td>${harTb ? `<td>${w}</td><td>${f}</td><td>${esc(sgn(a - b))}</td><td class="s">${p}</td>` : ''}</tr>`; }).join('')}</tbody></table></div>${harTb ? '<p class="note" style="margin-top:8px">Tabellen gäller gruppspelet.</p>' : ''}</div>
-    ${l.vag && !slut ? `<div class="card"><h2>Vägen vidare</h2><p class="note">Första slutspelsmatchen måndag 4 januari beror på placeringen i gruppen.</p>${l.vag.map((r, k) => { const [st, t, hall, mot] = r.split('|'); return `<div class="cupm"><span class="t">${k + 1}:a<small>${t}</small></span><span>${esc(st)}<small>Mot ${esc(mot)} · ${esc(hall)}</small></span></div>`; }).join('').replace(/(3|4|5):a/g, '$1:e')}</div>` : ''}</div>`;
+    <div class="card"><span class="cupf g">Gruppspel</span><h2>${esc(l.g)}</h2><p class="note">${gm.some((m) => m.h != null) ? `${cupVL(gm)}. Högsbos poäng först.` : 'Alla i gruppen möter varandra en gång.'}</p>${cupLista(gm)}</div>
+    <div class="card"><span class="cupf g">Gruppspel</span><h2>${harTb ? 'Tabell' : 'Lagen i'} ${esc(l.g.toLowerCase())}</h2><div class="scroll"><table class="tt">${harTb ? `<thead><tr><th class="l">Lag</th><th>V</th><th>F</th><th>+/−</th><th>P</th></tr></thead>` : ''}<tbody>${l.tb.map((r, k) => { const [n, w, f, a, b, p] = r.split('|'); return `<tr class="${n === l.n ? 'me' : ''}"><td class="l" style="white-space:normal">${harTb ? `${k + 1}. ` : ''}${esc(n)}</td>${harTb ? `<td>${w}</td><td>${f}</td><td>${esc(sgn(a - b))}</td><td class="s">${p}</td>` : ''}</tr>`; }).join('')}</tbody></table></div>${harTb ? '<p class="note" style="margin-top:8px">Bara gruppmatcherna räknas i tabellen.</p>' : ''}</div>
+    ${sm.length ? `<div class="card w"><span class="cupf">Slutspel</span><h2>${esc(sm[0].steg.split(',')[0])}</h2><p class="note">${cupVL(sm)}. Högsbos poäng först. Den som förlorar är utslagen.</p>${cupLista(sm)}</div>` : ''}
+    ${l.vag && !sm.length ? `<div class="card w"><span class="cupf">Slutspel</span><h2>Vägen vidare</h2><p class="note">Slutspelet börjar måndag 4 januari. Placeringen i gruppen avgör vilket slutspel laget går till och vem de möter först.</p>${l.vag.map((r, k) => { const [st, t, hall, mot] = r.split('|'); return `<div class="cupm"><span class="t">${k + 1}:${k < 2 ? 'a' : 'e'}<small>${t}</small></span><span>${esc(st)}<small>Mot ${esc(mot)} · ${esc(hall)}</small></span></div>`; }).join('')}</div>` : ''}</div>`;
 }
 function showCup([, y, nr]) {
   const c = CUP.find((x) => String(x.ar) === y) || CUP[0], l = c.lag[nr - 1];
@@ -917,8 +921,9 @@ function showCup([, y, nr]) {
   $('#cupsub').textContent = `${c.antal} lag i klassen. ${c.info}`;
   $('#cupt').innerHTML = `<div class="grid">${c.lag.map((x, k) => {
     const sp = x.m.filter((m) => m.h != null), v = sp.filter((m) => m.h > m.o).length, nx = x.m.find((m) => m.h == null);
-    return `<a class="card cupc" href="#lundaspelen-${c.ar}-${k + 1}"><h2>${esc(x.n)}</h2><span class="note">${esc(x.g)}</span>${sp.length ? `<strong>${v} ${v === 1 ? 'vinst' : 'vinster'} på ${sp.length} ${sp.length === 1 ? 'match' : 'matcher'}</strong>` : ''}${x.slut ? `<span>${esc(x.slut)}</span>` : ''}${nx ? `<strong>${sp.length ? 'Nästa match' : 'Första match'}: ${esc(nx.mot)}</strong><span>${esc(cupDag(nx.d))} kl. ${esc(nx.t)}, ${esc(nx.hall)}</span>` : ''}<span class="go">Visa laget ›</span></a>`; }).join('')}
-    <div class="card w"><h2>Alla matcher</h2>${cupLista(alla, true)}</div></div>`;
+    return `<a class="card cupc" href="#lundaspelen-${c.ar}-${k + 1}"><h2>${esc(x.n)}</h2><span class="note">${esc(x.g)}</span>${sp.length ? `<strong>${v} ${v === 1 ? 'vinst' : 'vinster'} på ${sp.length} ${sp.length === 1 ? 'match' : 'matcher'}</strong>` : ''}${x.slut ? `<span style="display:block">Gruppspel: ${esc(cupVL(x.m.filter((m) => !arSlut(m))))}</span><span style="display:block">Slutspel: ${esc(cupVL(x.m.filter(arSlut)))}</span><span style="display:block">${esc(x.slut)}</span>` : ''}${nx ? `<strong>${sp.length ? 'Nästa match' : 'Första match'}: ${esc(nx.mot)}</strong><span>${esc(cupDag(nx.d))} kl. ${esc(nx.t)}, ${esc(nx.hall)}</span>` : ''}<span class="go">Visa laget ›</span></a>`; }).join('')}
+    <div class="card w"><span class="cupf g">Gruppspel</span><h2>Alla gruppmatcher</h2>${cupLista(alla.filter((m) => !arSlut(m)), true)}</div>
+    ${alla.some(arSlut) ? `<div class="card w"><span class="cupf">Slutspel</span><h2>Alla slutspelsmatcher</h2>${cupLista(alla.filter(arSlut), true)}</div>` : c.klar ? '' : '<div class="card w"><span class="cupf">Slutspel</span><h2>Måndag 4 och tisdag 5 januari</h2><p class="note" style="margin-bottom:0">Matcherna läggs in här när grupperna är klara. Tryck på ett lag för att se vilka matcher som är möjliga.</p></div>'}</div>`;
 }
 function cupChrome(on) {
   $('#v-cup').hidden = !on; $('#cupp').hidden = !on; $('#teamp').hidden = on; $('#srcp').hidden = on; $('#srcc').hidden = !on; $('nav.tabs').hidden = on;
