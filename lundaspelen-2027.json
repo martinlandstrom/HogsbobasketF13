@@ -1,0 +1,263 @@
+{
+ "andrad": "2026-12-25T11:35:11.111Z",
+ "lag": {
+  "88053260": {
+   "m": [
+    {
+     "id": "90007281",
+     "d": "2027-01-02",
+     "t": "10:15",
+     "hall": "Sparbanken Skåne Arena",
+     "mot": "Falcon Basketball 1",
+     "steg": "Grupp 6"
+    },
+    {
+     "id": "90007284",
+     "d": "2027-01-02",
+     "t": "17:05",
+     "hall": "Sparbanken Skåne Arena",
+     "mot": "ÄLI Basket",
+     "steg": "Grupp 6"
+    },
+    {
+     "id": "90007288",
+     "d": "2027-01-03",
+     "t": "10:50",
+     "hall": "Sparbanken Skåne Arena",
+     "mot": "Stevnsgade Basketball",
+     "steg": "Grupp 6"
+    },
+    {
+     "id": "90007291",
+     "d": "2027-01-03",
+     "t": "15:30",
+     "hall": "Sparbanken Skåne Arena",
+     "mot": "Reach The Top",
+     "steg": "Grupp 6"
+    }
+   ],
+   "tb": [
+    "ÄLI Basket|0|0|0|0|0",
+    "Reach The Top|0|0|0|0|0",
+    "Högsbo Basket|0|0|0|0|0",
+    "Falcon Basketball 1|0|0|0|0|0",
+    "Stevnsgade Basketball|0|0|0|0|0"
+   ]
+  },
+  "88053264": {
+   "m": [
+    {
+     "id": "89670940",
+     "d": "2027-01-02",
+     "t": "09:30",
+     "hall": "Victoriastadion C",
+     "mot": "BK50 F14",
+     "steg": "Grupp 5"
+    },
+    {
+     "id": "89670945",
+     "d": "2027-01-02",
+     "t": "18:55",
+     "hall": "Victoriastadion C",
+     "mot": "Hillerød Basketball Klub Huskies U13",
+     "steg": "Grupp 5"
+    },
+    {
+     "id": "89670952",
+     "d": "2027-01-03",
+     "t": "12:50",
+     "hall": "Bollhuset B",
+     "mot": "Aabyhøj Basketball",
+     "steg": "Grupp 5"
+    },
+    {
+     "id": "89670949",
+     "d": "2027-01-03",
+     "t": "17:30",
+     "hall": "Bollhuset B",
+     "mot": "BK Amager",
+     "steg": "Grupp 5"
+    }
+   ],
+   "tb": [
+    "Aabyhøj Basketball|0|0|0|0|0",
+    "Högsbo Basket 1|0|0|0|0|0",
+    "Hillerød Basketball Klub Huskies U13|0|0|0|0|0",
+    "BK Amager|0|0|0|0|0",
+    "BK50 F14|0|0|0|0|0"
+   ]
+  },
+  "88053268": {
+   "m": [
+    {
+     "id": "89670897",
+     "d": "2027-01-02",
+     "t": "12:10",
+     "hall": "Bollhuset B",
+     "mot": "Falcon Basketball Gul 2014",
+     "steg": "Grupp 3"
+    },
+    {
+     "id": "89670900",
+     "d": "2027-01-02",
+     "t": "17:40",
+     "hall": "Eoshallen B",
+     "mot": "Lobas",
+     "steg": "Grupp 3"
+    },
+    {
+     "id": "89670904",
+     "d": "2027-01-03",
+     "t": "08:50",
+     "hall": "Eoshallen B",
+     "mot": "Stevnsgade Basketball",
+     "steg": "Grupp 3"
+    },
+    {
+     "id": "89670907",
+     "d": "2027-01-03",
+     "t": "17:30",
+     "hall": "Victoriastadion C",
+     "mot": "Malbas BBK Panthers 1",
+     "steg": "Grupp 3"
+    }
+   ],
+   "tb": [
+    "Malbas BBK Panthers 1|0|0|0|0|0",
+    "Lobas|0|0|0|0|0",
+    "Högsbo Basket 2|0|0|0|0|0",
+    "Falcon Basketball Gul 2014|0|0|0|0|0",
+    "Stevnsgade Basketball|0|0|0|0|0"
+   ]
+  },
+  "88053272": {
+   "m": [
+    {
+     "id": "89938408",
+     "d": "2027-01-02",
+     "t": "10:10",
+     "hall": "Victoriastadion B",
+     "mot": "Rostock Seawolves",
+     "steg": "Grupp 3"
+    },
+    {
+     "id": "89938411",
+     "d": "2027-01-02",
+     "t": "14:55",
+     "hall": "Victoriastadion B",
+     "mot": "Virum Vipers",
+     "steg": "Grupp 3"
+    },
+    {
+     "id": "89938415",
+     "d": "2027-01-03",
+     "t": "12:05",
+     "hall": "Victoriastadion B",
+     "mot": "BK50 F13",
+     "steg": "Grupp 3"
+    },
+    {
+     "id": "89938418",
+     "d": "2027-01-03",
+     "t": "16:10",
+     "hall": "Victoriastadion C",
+     "mot": "Alvik Basketbollklubb",
+     "steg": "Grupp 3"
+    }
+   ],
+   "tb": [
+    "Virum Vipers|0|0|0|0|0",
+    "BK50 F13|0|0|0|0|0",
+    "Högsbo Basket 1|0|0|0|0|0",
+    "Rostock Seawolves|0|0|0|0|0",
+    "Alvik Basketbollklubb|0|0|0|0|0"
+   ]
+  },
+  "88053276": {
+   "m": [
+    {
+     "id": "89938455",
+     "d": "2027-01-02",
+     "t": "09:30",
+     "hall": "Victoriastadion B",
+     "mot": "BASS Berlin",
+     "steg": "Grupp 5"
+    },
+    {
+     "id": "89938458",
+     "d": "2027-01-02",
+     "t": "13:35",
+     "hall": "Victoriastadion B",
+     "mot": "Bk Marbo",
+     "steg": "Grupp 5"
+    },
+    {
+     "id": "89938462",
+     "d": "2027-01-03",
+     "t": "11:45",
+     "hall": "Victoriastadion C",
+     "mot": "Malbas BBK 2 Malbas",
+     "steg": "Grupp 5"
+    },
+    {
+     "id": "89938465",
+     "d": "2027-01-03",
+     "t": "15:30",
+     "hall": "Victoriastadion C",
+     "mot": "SISU",
+     "steg": "Grupp 5"
+    }
+   ],
+   "tb": [
+    "Malbas BBK 2 Malbas|0|0|0|0|0",
+    "SISU|0|0|0|0|0",
+    "Högsbo Basket 2|0|0|0|0|0",
+    "Bk Marbo|0|0|0|0|0",
+    "BASS Berlin|0|0|0|0|0"
+   ]
+  },
+  "89853298": {
+   "m": [
+    {
+     "id": "89938393",
+     "d": "2027-01-02",
+     "t": "12:55",
+     "hall": "Victoriastadion C",
+     "mot": "Team Hamburg",
+     "steg": "Grupp 2"
+    },
+    {
+     "id": "89938390",
+     "d": "2027-01-02",
+     "t": "19:35",
+     "hall": "Victoriastadion C",
+     "mot": "IK Eos Lund F14",
+     "steg": "Grupp 2"
+    },
+    {
+     "id": "89938396",
+     "d": "2027-01-03",
+     "t": "11:25",
+     "hall": "Victoriastadion B",
+     "mot": "Danderyd basket",
+     "steg": "Grupp 2"
+    },
+    {
+     "id": "89938399",
+     "d": "2027-01-03",
+     "t": "20:15",
+     "hall": "Victoriastadion C",
+     "mot": "Hørsholm 79ers P13Hvid",
+     "steg": "Grupp 2"
+    }
+   ],
+   "tb": [
+    "Danderyd basket|0|0|0|0|0",
+    "Team Hamburg|0|0|0|0|0",
+    "Hørsholm 79ers P13Hvid|0|0|0|0|0",
+    "IK Eos Lund F14|0|0|0|0|0",
+    "Högsbo Basket 3|0|0|0|0|0"
+   ]
+  }
+ }
+}
