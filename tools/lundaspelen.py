@@ -128,6 +128,8 @@ def kontroll(a):
             g.click(f'[data-schd="{d}"]')
             if g.locator('.schd').count() != 1: er.append('fel i schemat, dag ' + d)
         g.click('[data-schd=""]')
+        g.evaluate("location.hash='lundaspelen-karta'"); g.wait_for_timeout(600)
+        if g.locator('.knal').count() != 17 or 'Hallen finns inte' in g.inner_text('#karinfo') or g.evaluate('document.documentElement.scrollWidth') > 390: er.append('fel på kartan (ny hall? lägg till den i HALLAR)')
         g.evaluate("location.hash='alla-sasong'"); g.wait_for_timeout(200)
         if not g.is_visible('#lead'): er.append('säsongssidan visas inte')
     if er: sys.exit('FEL: ' + '; '.join(er))

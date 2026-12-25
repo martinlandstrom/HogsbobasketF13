@@ -351,6 +351,17 @@ details p,details li{color:var(--mut);font-size:15px}
   .cupm .lvs,.schr .lvs{font-family:var(--hd);font-size:26px;line-height:1;white-space:nowrap}
   #livest{margin:0 0 14px}
   .lvh{display:grid;grid-template-columns:72px minmax(0,1fr);gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}.lvh:last-child{border-bottom:0}.lvh b{font-family:var(--hd);font-size:22px;line-height:1}.lvh small{display:block;color:var(--mut);font-size:13px}.lvh.eg span{font-weight:700}.lvh.eg small{font-weight:400}
+  .kkort{padding:0;overflow:hidden}#karta{height:min(62vh,520px);min-height:340px;background:var(--line);z-index:0;font:inherit}#karta>p{padding:16px}
+  .kunder{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;padding:12px 14px}#kartext{padding:0 14px 12px;margin:0}
+  #karjag,.kknapp button,.kvag{font-family:var(--hd);font-weight:700;font-size:17px;min-height:44px;padding:6px 16px;border-radius:999px;border:0;cursor:pointer;background:#1862c6;color:#fff!important;text-decoration:none;display:inline-flex;align-items:center}
+  .kknapp{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}.kknapp button{background:none;color:var(--ink)!important;border:2px solid var(--line)}
+  .kknapp button,.kknapp .kvag{font-size:16px;padding:6px 12px;white-space:nowrap}#cupy{gap:6px}#cupy a{font-size:16px;padding:9px 10px}
+  .kforkl{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--mut)}.kforkl span{display:inline-flex;align-items:center;gap:6px}.kforkl i{width:13px;height:13px;border-radius:50%;background:#77777f;border:2px solid #fff;box-shadow:0 0 0 1px #0005}.kforkl i.sp{background:#141416}.kforkl i.nu{background:#d42222}
+  .knal i{display:block;width:16px;height:16px;margin:3px;border-radius:50%;background:#77777f;border:2px solid #fff;box-shadow:0 1px 4px #0008}.knal.sp i{background:#141416}.knal.nu i{width:28px;height:28px;background:var(--f);border-width:4px}
+  .kjag{border-radius:50%;background:#1d7bff;border:3px solid #fff;box-shadow:0 0 0 2px #1d7bff66,0 1px 5px #0008}
+  .leaflet-tooltip.knamn{background:#ffffffe8;color:#141416;border:0;border-radius:6px;padding:2px 7px;font-size:12px;line-height:1.35;box-shadow:0 1px 3px #0004}.leaflet-tooltip.knamn::before{display:none}.leaflet-tooltip.knamn.nu{background:#fff;font-size:13px}
+  .leaflet-popup-content{font-size:14px;line-height:1.45}.leaflet-popup-content ul{margin:8px 0;padding:0;list-style:none}.leaflet-popup-content li{padding:3px 0}.leaflet-popup-content .kph{display:block;font-size:18px}.leaflet-popup-content .kvag{margin-top:8px}
+  .schr .t small{font-family:var(--bd,inherit);font-weight:400;margin-top:4px}
   .cupbk{display:inline-block;color:var(--red);font-weight:700;text-decoration:none;padding:4px 0 12px;min-height:40px}
   </style>
   <div id="cupy" role="group" aria-label="Välj schema eller år"></div>
@@ -1011,7 +1022,7 @@ document.addEventListener('click', (e) => {
   if (dg) { schDag = dg.dataset.schd; showSchema(); $('#schdv [aria-pressed=true]').focus({preventScroll: true}); return; }
   const b = e.target.closest('[data-sch]'); if (!b) return;
   schVal = b.dataset.sch; try { localStorage.setItem('lundaspelen-schema', schVal); } catch (x) {}
-  showSchema(); $('#schv [aria-pressed=true]').focus({preventScroll: true});
+  if ($('#karta')) { showKarta(); karPassa(); } else showSchema(); $('#schv [aria-pressed=true]').focus({preventScroll: true});
 });
 // ---- Live från Lundaspelen (patch_live) ----
 // Pågående matcher hämtas direkt i webbläsaren. &nc= måste vara unikt varje gång, annars blockeras svaret.
@@ -1107,17 +1118,113 @@ function liveLista(m, l) { // senaste händelserna, nyast först
   }));
   return U.length ? `<div class="card w"><h2>Senaste händelserna</h2>${U.reverse().slice(0, 8).join('')}</div>` : '';
 }
+// ---- Karta (patch_karta) ----
+// Lägen ur cupens hallregister, Fäladshallen ur OpenStreetMap: [namn, lat, lng, adress]. Hedda ligger i samma kvarter som Bollhuset.
+const HALLAR = [['Bollhuset', 55.703949, 13.17765, 'Fasanvägen 2, Lund'], ['Eoshallen', 55.696596, 13.201245, 'Arkivgatan 32, Lund'], ['Fäladshallen', 55.723914, 13.200092, 'Svenshögsvägen 25, Lund'], ['Gunnesbohallen', 55.72509, 13.166589, 'Gunnesbovägen 2, Lund'], ['Hedda Idrottshall', 55.703873, 13.177652, 'Vid Bollhuset, Lund'], ['Idrottshallen', 55.700979, 13.184199, 'Högevallsgatan, Lund'], ['ISLK', 55.701741, 13.204683, 'Linnégatan 2, Lund'], ['Katedralskolan', 55.700371, 13.189839, 'Stora Södergatan 22, Lund'], ['Lerbäckshallen', 55.713612, 13.181652, 'Öresundsvägen 2, Lund'], ['Slättängshallen', 55.678718, 13.073455, 'Industrigatan 1, Lomma'], ['Sparbanken Skåne Arena', 55.697252, 13.179815, 'Stattenavägen 25, Lund'], ['St Lars sportcenter', 55.688275, 13.183632, 'S:t Lars väg 92, Lund'], ['Tunahallen', 55.706958, 13.214722, 'Warholms väg 10, Lund'], ['Victoriastadion', 55.717935, 13.200959, 'Lovisastigen 4, Lund'], ['Vikingahallen', 55.698177, 13.243981, 'Tre högars väg 7, Lund'], ['Vipeholmshallen', 55.702289, 13.223981, 'Vipeholmsvägen 80 H, Lund'], ['Östra Torn', 55.710543, 13.23962, 'Musikantvägen 3, Lund']].map(([n, la, ln, adr]) => ({n, la, ln, adr}));
+const hallen = (s) => HALLAR.find((h) => h.n === s.replace(/ [A-D]$/, ''));
+// nästa match: pågående eller första ospelade. Ospelade som borde vara slut hoppas över.
+const nasta = (x) => x.l.m.filter((m) => m.h == null && (liveNu(m) || liveStart(m) > liveKalla.nu() - 54e5)).sort((a, b) => (a.d + a.t).localeCompare(b.d + b.t))[0];
+const vagUrl = (h) => /iPhone|iPad|Macintosh/.test(navigator.userAgent) ? `https://maps.apple.com/?daddr=${h.la},${h.ln}&q=${encodeURIComponent(h.n)}` : `https://www.google.com/maps/dir/?api=1&destination=${h.la},${h.ln}`;
+const vagLank = (h) => `<a class="kvag" href="${vagUrl(h)}" target="_blank" rel="noopener">Vägbeskrivning</a>`;
+const avst = (h) => { if (!karPos) return ''; const r = Math.PI / 180, a = Math.sin((h.la - karPos.la) * r / 2) ** 2 + Math.cos(h.la * r) * Math.cos(karPos.la * r) * Math.sin((h.ln - karPos.ln) * r / 2) ** 2, m = 12742000 * Math.asin(Math.sqrt(a)); return (m < 950 ? Math.max(10, Math.round(m / 10) * 10) + ' m' : f1(Math.round(m / 100) / 10) + ' km') + ' bort (fågelvägen)'; };
+let karta = null, karLager = null, karJag = null, karPos = null, karVakt = null, karSig = '', karText = '';
+const kortDag = (m) => (SCHD.find(([d]) => d === m.d) || ['', m.d])[1];
+function karLadda() {
+  if (window.L) return Promise.resolve();
+  return new Promise((ok, fel) => {
+    const c = document.createElement('link'); c.rel = 'stylesheet'; c.href = 'lib/leaflet.css'; document.head.append(c);
+    const s = document.createElement('script'); s.src = 'lib/leaflet.js'; s.onload = ok; s.onerror = () => { s.remove(); fel(); }; document.head.append(s);
+  });
+}
+function karBort() { if (karVakt != null) navigator.geolocation.clearWatch(karVakt); karVakt = null; karJag = null; karPos = null; karText = ''; if (karta) karta.remove(); karta = null; }
+function karFoljMig() {
+  if (!navigator.geolocation) { karText = 'Telefonen kan inte ge någon position.'; karInfo(); return; }
+  if (karVakt != null) { if (karPos && karta) karta.setView([karPos.la, karPos.ln], 15); return; }
+  karText = 'Letar efter din position.'; karInfo(); let forsta = true;
+  karVakt = navigator.geolocation.watchPosition((g) => {
+    if (!karta) return;
+    karPos = {la: g.coords.latitude, ln: g.coords.longitude}; karText = '';
+    const ll = [karPos.la, karPos.ln];
+    if (!karJag) karJag = L.layerGroup([L.circle(ll, {radius: g.coords.accuracy, color: '#1d7bff', weight: 1, fillOpacity: .12, interactive: false}), L.marker(ll, {icon: L.divIcon({className: 'kjag', iconSize: [20, 20]}), zIndexOffset: 2000, title: 'Du är här', alt: 'Du är här'})]).addTo(karta);
+    else karJag.eachLayer((x) => { x.setLatLng(ll); if (x.setRadius) x.setRadius(g.coords.accuracy); });
+    if (forsta) { forsta = false; karPassa(); }
+    karInfo();
+  }, (e) => {
+    if (karPos && e.code !== 1) return; // tappad signal, behåll senaste läget
+    navigator.geolocation.clearWatch(karVakt); karVakt = null;
+    karText = e.code === 1 ? 'Platsen är avstängd för sidan. Tillåt plats för webbläsaren i telefonens inställningar och försök igen.' : 'Hittar ingen position just nu. Försök igen om en stund.'; karInfo();
+  }, {enableHighAccuracy: true, maximumAge: 10000, timeout: 20000});
+}
+function karPassa() { // visa nästa hallar, och dig om du är i närheten
+  if (!karta) return;
+  const H = schLag().map(nasta).filter(Boolean).map((m) => hallen(m.hall)).filter(Boolean), P = (H.length ? H : HALLAR.filter((h) => h.n !== 'Slättängshallen')).map((h) => [h.la, h.ln]);
+  if (karPos && Math.hypot(karPos.la - 55.705, (karPos.ln - 13.195) * .56) < .25) P.push([karPos.la, karPos.ln]);
+  karta.fitBounds(P, {paddingTopLeft: [50, 60], paddingBottomRight: [165, 50], maxZoom: 15});
+}
+function karInfo() {
+  const el = $('#karinfo'); if (!el) return;
+  $('#karjag').textContent = karVakt != null && karPos ? 'Centrera på mig' : 'Visa var jag är';
+  const t = $('#kartext'); t.textContent = karText; t.hidden = !karText;
+  el.innerHTML = schLag().map((x) => {
+    const m = nasta(x), h = m && hallen(m.hall);
+    if (!m) return `<div class="schr f-${x.f}"><span class="t"></span><span class="mi"><span class="sl">${esc(x.namn)}</span><strong>${x.l.slut ? 'Färdigspelat' : 'Nästa match är inte klar än'}</strong>${x.l.slut ? `<small>${esc(x.l.slut)}</small>` : ''}</span></div>`;
+    return `<div class="schr f-${x.f}"><span class="t">${esc(m.t)}<small>${esc(kortDag(m))}</small></span><span class="mi"><span class="sl">${esc(x.namn)}</span><strong>${esc(m.mot)}</strong><small>${esc(m.hall)}${h ? ', ' + esc(h.adr) : ''}</small>${h && karPos ? `<small><b>${avst(h)}</b></small>` : ''}${livePill(m)}</span>${liveStall(m)}${x.f === 'eg' && !liveNu(m) ? schSam(m.t) : ''}<span class="kknapp">${h ? `<button type="button" data-khall="${esc(h.n)}">Visa på kartan</button>${vagLank(h)}` : 'Hallen finns inte på kartan.'}</span></div>`;
+  }).join('');
+}
+function karPopup(h) {
+  const v = schLag(), M = v.flatMap((x) => x.l.m.filter((m) => m.h == null && hallen(m.hall) === h).map((m) => [x, m])).sort((a, b) => (a[1].d + a[1].t).localeCompare(b[1].d + b[1].t));
+  return `<b class="kph">${esc(h.n)}</b>${esc(h.adr)}${karPos ? `<br>${avst(h)}` : ''}${M.length ? `<ul>${M.map(([x, m]) => `<li><b>${esc(kortDag(m))} ${esc(m.t)}</b> ${esc(x.namn)} mot ${esc(m.mot)}</li>`).join('')}</ul>` : `<br>${v.length === 1 ? esc(v[0].namn) + ' har' : 'Högsbolagen har'} inga inlagda matcher kvar här.`}${vagLank(h)}`;
+}
+function karNalar() {
+  if (!karta) return;
+  const v = schLag(), N = v.map((x) => [x, nasta(x)]).filter(([, m]) => m);
+  const sig = schVal + N.map(([x, m]) => x.id + m.id + m.hall).join(); if (sig === karSig) return; karSig = sig;
+  karLager.clearLayers();
+  HALLAR.forEach((h) => {
+    const nu = N.filter(([, m]) => hallen(m.hall) === h), sp = nu.length || v.some((x) => x.l.m.some((m) => m.h == null && hallen(m.hall) === h));
+    const f = nu.length ? (nu.every(([x]) => x.f === nu[0][0].f) ? nu[0][0].f : 'eg') : '';
+    const mk = L.marker([h.la, h.ln], {title: h.n, alt: h.n, keyboard: true, zIndexOffset: nu.length ? 1000 : sp ? 500 : h.n === 'Hedda Idrottshall' ? -500 : 0,
+      icon: L.divIcon({className: 'knal' + (nu.length ? ' nu f-' + f : sp ? ' sp' : ''), iconSize: nu.length ? [34, 34] : [22, 22], html: '<i></i>'})}).bindPopup(() => karPopup(h), {maxWidth: 250, autoPanPadding: [16, 16]});
+    if (nu.length || sp) mk.bindTooltip(`<b>${esc(h.n)}</b>${nu.length ? '<br>' + nu.map(([x, m]) => `${esc(x.namn)} ${esc(kortDag(m))} ${esc(m.t)}`).join('<br>') : ''}`, {permanent: true, direction: nu.length ? 'right' : 'bottom', offset: nu.length ? [16, 0] : [0, 8], className: 'knamn' + (nu.length ? ' nu' : '')});
+    h.mk = mk; mk.addTo(karLager);
+  });
+}
+async function showKarta() {
+  $('#cuplead').innerHTML = '<b>Karta</b> över hallarna';
+  $('#cupsub').textContent = 'Välj lag för att se var nästa match spelas.';
+  const kn = (id, t, f) => `<button data-sch="${id}" class="${f ? 'f-' + f : ''}" aria-pressed="${id === schVal}">${f ? '<i></i>' : ''}${esc(t)}</button>`; schLag();
+  const val = `${kn('', 'Alla lag')}${kn('egna', 'Våra lag', 'eg')}${SCHL.map((x) => kn(x.id, x.namn, x.f)).join('')}`;
+  if ($('#karta')) { $('#schv').innerHTML = val; karNalar(); karInfo(); return; }
+  $('#cupt').innerHTML = `<div class="schv" role="group" aria-label="Välj lag" id="schv">${val}</div>
+    <div class="grid"><div class="card w kkort"><div id="karta" role="region" aria-label="Karta över hallarna"><p class="note">Kartan laddas.</p></div><div class="kunder"><button type="button" id="karjag">Visa var jag är</button><span class="kforkl"><span><i class="nu"></i>Nästa match</span><span><i class="sp"></i>Senare matcher</span><span><i></i>Övriga hallar i cupen</span></span></div><p class="note" id="kartext" role="status" hidden></p></div>
+    <div class="card w"><h2>Nästa match</h2><div id="karinfo"></div></div></div><p class="note" style="margin-top:14px">Din position används bara i din telefon och skickas inte till F13-sidan. Kartbilderna kommer från OpenStreetMap.</p>`;
+  karInfo();
+  try { await karLadda(); } catch (e) { if ($('#karta')) $('#karta').innerHTML = '<p class="note">Kartan kunde inte laddas. Kontrollera uppkopplingen och ladda om sidan.</p>'; return; }
+  if (!$('#karta') || karta) return;
+  $('#karta').innerHTML = ''; karSig = '';
+  karta = L.map('karta', {scrollWheelZoom: false, attributionControl: false}).setView([55.705, 13.195], 13);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom: 19, attribution: '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'}).addTo(karta);
+  L.control.attribution({prefix: false}).addTo(karta);
+  karLager = L.layerGroup().addTo(karta); karNalar(); karPassa();
+  try { if ((await navigator.permissions.query({name: 'geolocation'})).state === 'granted' && karta) karFoljMig(); } catch (e) {}
+}
+document.addEventListener('click', (e) => {
+  if (e.target.closest('#karjag')) { karFoljMig(); return; }
+  const b = e.target.closest('[data-khall]'), h = b && HALLAR.find((x) => x.n === b.dataset.khall);
+  if (h && karta && h.mk) { $('#karta').scrollIntoView({block: 'center'}); karta.setView([h.la, h.ln], 16, {animate: false}); h.mk.openPopup(); }
+});
 function showCup([, y, nr, mn]) {
-  const sch = y === 'schema', c = CUP.find((x) => String(x.ar) === y) || CUP[0], l = c.lag[nr - 1];
-  curView = 'cup';
+  const kar = y === 'karta', sch = y === 'schema', c = CUP.find((x) => String(x.ar) === y) || CUP[0], l = c.lag[nr - 1];
+  curView = 'cup'; if (!kar) karBort();
   ['sasong', 'match', 'spelare', 'tabell', 'djup'].forEach((k) => { $('#v-' + k).hidden = true; });
   if (ledOpen) ledLock();
   cupChrome(true);
   $('#tname').textContent = l ? l.n : 'Lundaspelen';
   $('#cupp').textContent = `Lundaspelen ${c.ar} · ${c.klass} · ${l ? l.g : 'Lund, 2–5 januari'}`;
   document.title = `${l ? l.n : 'Högsbo Basket F13'}, Lundaspelen ${c.ar}`;
-  $('#cupy').innerHTML = `<a href="#lundaspelen-schema"${sch ? ' aria-current="page"' : ''}>Schema</a>` + CUP.map((x) => `<a href="#lundaspelen-${x.ar}"${x === c && !sch ? ' aria-current="page"' : ''}>${x.ar}</a>`).join('');
+  $('#cupy').innerHTML = `<a href="#lundaspelen-schema"${sch ? ' aria-current="page"' : ''}>Schema</a><a href="#lundaspelen-karta"${kar ? ' aria-current="page"' : ''}>Karta</a>` + CUP.map((x) => `<a href="#lundaspelen-${x.ar}"${x === c && !sch && !kar ? ' aria-current="page"' : ''}>${x.ar}</a>`).join('');
   if (sch) { $('#cupp').textContent = 'Lundaspelen 2027 · Lund, 2–5 januari'; document.title = 'Schema, Lundaspelen 2027'; showSchema(); return; }
+  if (kar) { $('#cupp').textContent = 'Lundaspelen 2027 · Lund, 2–5 januari'; document.title = 'Karta, Lundaspelen 2027'; showKarta(); return; }
   const mt = l && l.m[mn - 1];
   if (mt && mt.url) { document.title = `${l.n} mot ${mt.mot}, Lundaspelen ${c.ar}`; $('#cupt').innerHTML = cupMatch(c, l, liveNu(mt) ? {...mt, h: mt.lv.h, o: mt.lv.o, nu: true} : mt, nr - 1, mn - 1); return; }
   if (l) { $('#cupt').innerHTML = cupLag(c, l) + `<a class="cupbk" style="margin-top:12px" href="#lundaspelen-${c.ar}">← Alla lag ${c.ar}</a>`; return; }
@@ -1149,7 +1256,7 @@ function route() {
     renderSpelare(); renderSpd();
   }
   if (cup) { showCup(location.hash.slice(1).split('-')); $('#livest').hidden = !liveSida() || !LIVEM.some(({m}) => liveNu(m)); liveTick(); return; }
-  cupChrome(false); if (!ledAll) document.title = `Högsbo Basket F13, statistik ${S[0].replace('/', '-')}`;
+  karBort(); cupChrome(false); if (!ledAll) document.title = `Högsbo Basket F13, statistik ${S[0].replace('/', '-')}`;
   if (/^m\d+$/.test(v0) && M.some((m) => m.match_id === v0.slice(1))) { sel = v0.slice(1); curView = 'match'; }
   else curView = ['match', 'spelare', 'tabell', 'djup'].includes(v0) ? v0 : 'sasong';
   view(curView);
