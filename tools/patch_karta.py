@@ -62,7 +62,7 @@ function karLadda() { // Leaflet krävs, MapLibre är bara bakgrunden
   }
   return karFiler;
 }
-function karBort() { if (karVakt != null) navigator.geolocation.clearWatch(karVakt); karVakt = null; karJag = null; karPos = null; karText = ''; if (karta) karta.remove(); karta = karGl = null; }
+function karBort() { if (karVakt != null) navigator.geolocation.clearWatch(karVakt); karVakt = null; karJag = null; karPos = null; karText = ''; karHall = null; if (karta) karta.remove(); karta = karGl = null; }
 function karFoljMig() {
   if (!navigator.geolocation) { karText = 'Telefonen kan inte ge någon position.'; karInfo(); return; }
   if (karVakt != null) { if (karPos && karta) karta.setView([karPos.la, karPos.ln], 15); return; }
@@ -73,8 +73,8 @@ function karFoljMig() {
     const ll = [karPos.la, karPos.ln];
     if (!karJag) karJag = L.layerGroup([L.circle(ll, {radius: g.coords.accuracy, color: '#1d7bff', weight: 1, fillOpacity: .12, interactive: false}), L.marker(ll, {icon: L.divIcon({className: 'kjag', iconSize: [20, 20]}), zIndexOffset: 2000, title: 'Du är här', alt: 'Du är här'})]).addTo(karta);
     else karJag.eachLayer((x) => { x.setLatLng(ll); if (x.setRadius) x.setRadius(g.coords.accuracy); });
-    if (forsta) { forsta = false; karPassa(); }
-    karInfo();
+    if (forsta) { forsta = false; if (!karHall) karPassa(); }
+    karInfo(); karRuta();
   }, (e) => {
     if (karPos && e.code !== 1) return; // tappad signal, behåll senaste läget
     navigator.geolocation.clearWatch(karVakt); karVakt = null;
@@ -97,9 +97,20 @@ function karInfo() {
     return `<div class="schr f-${x.f}"><span class="t">${esc(m.t)}<small>${esc(kortDag(m))}</small></span><span class="mi"><span class="sl">${esc(x.namn)}</span><strong>${esc(m.mot)}</strong><small>${esc(m.hall)}${h ? ', ' + esc(h.adr) : ''}</small>${h && karPos ? `<small><b>${avst(h)}</b></small>` : ''}${livePill(m)}</span>${liveStall(m)}${x.f === 'eg' && !liveNu(m) ? schSam(m.t) : ''}<span class="kknapp">${h ? `<button type="button" data-khall="${esc(h.n)}">Visa på kartan</button>${vagLank(h)}` : 'Hallen finns inte på kartan.'}</span></div>`;
   }).join('');
 }
-function karPopup(h) {
+let karHall = null, karAlla = false; // vald hall visas i en ruta i kartans kant, kartan flyttar sig inte
+function karRuta() {
+  const el = $('#khall'), h = karHall; if (!el) return;
+  document.querySelectorAll('.knal.vald').forEach((x) => x.classList.remove('vald'));
+  el.hidden = !h; if (!h) return;
   const v = schLag(), M = v.flatMap((x) => x.l.m.filter((m) => m.h == null && hallen(m.hall) === h).map((m) => [x, m])).sort((a, b) => (a[1].d + a[1].t).localeCompare(b[1].d + b[1].t));
-  return `<b class="kph">${esc(h.n)}</b>${esc(h.adr)}${karPos ? `<br>${avst(h)}` : ''}${M.length ? `<ul>${M.map(([x, m]) => `<li><b>${esc(kortDag(m))} ${esc(m.t)}</b> ${esc(x.namn)} mot ${esc(m.mot)}</li>`).join('')}</ul>` : `<br>${v.length === 1 ? esc(v[0].namn) + ' har' : 'Högsbolagen har'} inga inlagda matcher kvar här.`}${vagLank(h)}`;
+  const rad = ([x, m]) => `<b>${esc(kortDag(m))} ${esc(m.t)}</b> ${esc(x.namn)} mot ${esc(m.mot)}`, sy = el.querySelector('ul')?.scrollTop || 0;
+  el.innerHTML = `<button type="button" class="kx" data-kx aria-label="Stäng">×</button><b class="kph">${esc(h.n)}</b><span>${esc(h.adr)}${karPos ? ', ' + avst(h) : ''}</span>
+    ${karAlla && M.length > 1 ? `<ul tabindex="0" aria-label="Matcher i hallen">${M.map((r) => `<li>${rad(r)}</li>`).join('')}</ul>` : `<span class="kn">${M.length ? 'Nästa: ' + rad(M[0]) : `${v.length === 1 ? esc(v[0].namn) + ' har' : 'Högsbolagen har'} inga inlagda matcher kvar här.`}</span>`}
+    <span class="kknapp">${vagLank(h)}${M.length > 1 ? `<button type="button" data-kalla>${karAlla ? 'Visa färre' : `Alla matcher (${M.length})`}</button>` : ''}</span>`;
+  if (karAlla) { const u = el.querySelector('ul'); if (u) u.scrollTop = sy; }
+  if (h.mk && h.mk.getElement()) h.mk.getElement().classList.add('vald');
+  // ligger hallen i kartans nedre del läggs rutan överst i stället
+  if (karta) el.classList.toggle('upp', karta.latLngToContainerPoint([h.la, h.ln]).y > karta.getSize().y * .55);
 }
 function karNalar() {
   if (!karta) return;
@@ -110,7 +121,7 @@ function karNalar() {
     const nu = N.filter(([, m]) => hallen(m.hall) === h), sp = nu.length || v.some((x) => x.l.m.some((m) => m.h == null && hallen(m.hall) === h));
     const f = nu.length ? (nu.every(([x]) => x.f === nu[0][0].f) ? nu[0][0].f : 'eg') : '';
     const mk = L.marker([h.la, h.ln], {title: h.n, alt: h.n, keyboard: true, zIndexOffset: nu.length ? 1000 : sp ? 500 : h.n === 'Hedda Idrottshall' ? -500 : 0,
-      icon: L.divIcon({className: 'knal' + (nu.length ? ' nu f-' + f : sp ? ' sp' : ''), iconSize: nu.length ? [34, 34] : [22, 22], html: '<i></i>'})}).bindPopup(() => karPopup(h), {maxWidth: 250, autoPanPadding: [16, 16]});
+      icon: L.divIcon({className: 'knal' + (nu.length ? ' nu f-' + f : sp ? ' sp' : ''), iconSize: nu.length ? [34, 34] : [22, 22], html: '<i></i>'})}).on('click', () => { karAlla = false; karHall = h; karRuta(); });
     if (nu.length || sp) mk.bindTooltip(`<b>${esc(h.n)}</b>${nu.length ? '<br>' + nu.map(([x, m]) => `${esc(x.namn)} ${esc(kortDag(m))} ${esc(m.t)}`).join('<br>') : ''}`, {permanent: true, direction: nu.length ? 'right' : 'bottom', offset: nu.length ? [16, 0] : [0, 8], className: 'knamn' + (nu.length ? ' nu' : '')});
     h.mk = mk; mk.addTo(karLager);
   });
@@ -120,16 +131,16 @@ async function showKarta() {
   $('#cupsub').textContent = 'Välj lag för att se var nästa match spelas.';
   const kn = (id, t, f) => `<button data-sch="${id}" class="${f ? 'f-' + f : ''}" aria-pressed="${id === schVal}">${f ? '<i></i>' : ''}${esc(t)}</button>`; schLag();
   const val = `${kn('', 'Alla lag')}${kn('egna', 'Våra lag', 'eg')}${SCHL.map((x) => kn(x.id, x.namn, x.f)).join('')}`;
-  if ($('#karta')) { $('#schv').innerHTML = val; karNalar(); karInfo(); return; }
+  if ($('#karta')) { $('#schv').innerHTML = val; karNalar(); karInfo(); karRuta(); return; }
   $('#cupt').innerHTML = `<div class="schv" role="group" aria-label="Välj lag" id="schv">${val}</div>
-    <div class="grid"><div class="card w kkort"><div id="karta" role="region" aria-label="Karta över hallarna"><p class="note">Kartan laddas.</p></div><div class="kunder"><button type="button" id="karjag">Visa var jag är</button><span class="kforkl"><span><i class="nu"></i>Nästa match</span><span><i class="sp"></i>Senare matcher</span><span><i></i>Övriga hallar i cupen</span></span></div><p class="note" id="kartext" role="status" hidden></p></div>
+    <div class="grid"><div class="card w kkort"><div class="kwrap"><div id="karta" role="region" aria-label="Karta över hallarna"><p class="note">Kartan laddas.</p></div><div id="khall" role="region" aria-label="Vald hall" hidden></div></div><div class="kunder"><button type="button" id="karjag">Visa var jag är</button><span class="kforkl"><span><i class="nu"></i>Nästa match</span><span><i class="sp"></i>Senare matcher</span><span><i></i>Övriga hallar i cupen</span></span></div><p class="note" id="kartext" role="status" hidden></p></div>
     <div class="card w"><h2>Nästa match</h2><div id="karinfo"></div></div></div><p class="note" style="margin-top:14px">Din position används bara i din telefon och skickas inte till F13-sidan. Kartan bygger på OpenStreetMap.</p>`;
   karInfo();
   try { await karLadda(); } catch (e) { if ($('#karta')) $('#karta').innerHTML = '<p class="note">Kartan kunde inte laddas. Kontrollera uppkopplingen och ladda om sidan.</p>'; return; }
   if (!$('#karta') || karta) return;
   $('#karta').innerHTML = ''; karSig = '';
   karta = L.map('karta', {scrollWheelZoom: false, attributionControl: false}).setView([55.705, 13.195], 13);
-  karBotten();
+  karBotten(); karta.on('click', () => { karHall = null; karRuta(); });
   L.control.attribution({prefix: false}).addTo(karta);
   karLager = L.layerGroup().addTo(karta); karNalar(); karPassa();
   try { if ((await navigator.permissions.query({name: 'geolocation'})).state === 'granted' && karta) karFoljMig(); } catch (e) {}
@@ -137,7 +148,9 @@ async function showKarta() {
 document.addEventListener('click', (e) => {
   if (e.target.closest('#karjag')) { karFoljMig(); return; }
   const b = e.target.closest('[data-khall]'), h = b && HALLAR.find((x) => x.n === b.dataset.khall);
-  if (h && karta && h.mk) { $('#karta').scrollIntoView({block: 'center'}); karta.setView([h.la, h.ln], 16, {animate: false}); h.mk.openPopup(); }
+  if (h && karta && h.mk) { $('#karta').scrollIntoView({block: 'center'}); karta.setView([h.la, h.ln], 16, {animate: false}); karAlla = false; karHall = h; karRuta(); }
+  if (e.target.closest('[data-kx]')) { karHall = null; karRuta(); }
+  if (e.target.closest('[data-kalla]')) { karAlla = !karAlla; karRuta(); $('[data-kalla]').focus({preventScroll: true}); }
 });
 """
 CSS = r"""  .kkort{padding:0;overflow:hidden}#karta{height:min(62vh,520px);min-height:340px;background:var(--line);z-index:0;font:inherit}#karta>p{padding:16px}
@@ -150,7 +163,7 @@ CSS = r"""  .kkort{padding:0;overflow:hidden}#karta{height:min(62vh,520px);min-h
   #karta .leaflet-control-attribution{font-size:10px;background:var(--card);color:var(--mut)}#karta .leaflet-control-attribution a{color:var(--mut)}#karta .leaflet-control-zoom a{background:var(--card);color:var(--red);border-color:var(--line)}
   .kjag{border-radius:50%;background:#1d7bff;border:3px solid #fff;box-shadow:0 0 0 2px #1d7bff66,0 1px 5px #0008}
   .leaflet-tooltip.knamn{background:#ffffffe8;color:#141416;border:0;border-radius:6px;padding:2px 7px;font-size:12px;line-height:1.35;box-shadow:0 1px 3px #0004}.leaflet-tooltip.knamn::before{display:none}.leaflet-tooltip.knamn.nu{background:#fff;font-size:13px}
-  .leaflet-popup-content{font-size:14px;line-height:1.45}.leaflet-popup-content ul{margin:8px 0;padding:0;list-style:none}.leaflet-popup-content li{padding:3px 0}.leaflet-popup-content .kph{display:block;font-size:18px}.leaflet-popup-content .kvag{margin-top:8px}
+  .kwrap{position:relative}#khall{position:absolute;z-index:1;left:10px;right:10px;bottom:24px;max-width:420px;background:var(--card);color:var(--ink);border-radius:10px;border-top:4px solid var(--red);box-shadow:0 2px 12px #0005;padding:10px 14px 12px;font-size:14px;line-height:1.4}#khall.upp{bottom:auto;top:10px;left:56px}#khall>span{display:block}#khall .kph{display:block;font-family:var(--hd);font-size:21px;line-height:1.1;padding-right:36px}#khall .kn{margin-top:6px}#khall .kknapp{display:flex;margin-top:10px}#khall ul{margin:8px 0 0;padding:0;list-style:none;max-height:150px;overflow:auto;overscroll-behavior:contain;border-top:1px solid var(--line)}#khall li{padding:6px 0;border-bottom:1px solid var(--line)}#khall .kx{position:absolute;top:0;right:0;width:44px;height:44px;border:0;background:none;color:var(--mut);font-size:26px;cursor:pointer}.knal.vald i{box-shadow:0 0 0 4px #e42b2b55,0 1px 4px #0008}
   .schr .t small{font-family:var(--bd,inherit);font-weight:400;margin-top:4px}
 """
 R = [
