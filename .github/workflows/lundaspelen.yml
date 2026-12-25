@@ -1,0 +1,27 @@
+name: Lundaspelen tider
+# Var 30:e minut kl. 08:00 till 20:00 svensk tid, 2 till 5 januari 2027 (GitHub räknar i UTC).
+on:
+  schedule:
+    - cron: '0,30 7-18 2-5 1 *'
+    - cron: '0 19 2-5 1 *'
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/lundaspelen.yml', 'lib/lundaspelen-tider.js', 'tools/synk_tider.js']
+permissions:
+  contents: write
+concurrency: lundaspelen-tider
+jobs:
+  synk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Bara till och med 2027
+        run: test "$(date +%Y)" -le 2027
+      - uses: actions/checkout@v4
+      - name: Hämta och spara i grenen synk
+        run: |
+          git config user.name "Lundaspelen synk"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git fetch origin synk; then git worktree add ../synk FETCH_HEAD; else git worktree add --detach ../synk; (cd ../synk && git checkout --orphan synk && git rm -rfq .); fi
+          node tools/synk_tider.js "$PWD/../synk/lundaspelen-2027.json"
+          cd ../synk && git add -A && (git diff --cached --quiet || (git commit -qm "Lundaspelen: ändrade tider eller tabeller" && git push origin HEAD:synk))

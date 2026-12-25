@@ -42,3 +42,7 @@ Sidan ska aldrig länka till Lundaspelens sidor. Högsbos spelare visas med för
 Provkörd 2026-12-24 17:50
 
 Provkörd 24 dec 2026 från schemalagd synk.
+
+## Sidan hämtar själv (25 dec 2026)
+
+Tider, hallar, slutspelsmatcher och grupptabell hämtas av sidan direkt från cupen (lib/lundaspelen-tider.js, tools/patch_tider.py). GitHub synkar dessutom var 30:e minut kl. 08 till 20 den 2 till 5 januari till grenen `synk` (.github/workflows/lundaspelen.yml), som reserv. Grenen `synk` ska inte slås ihop med main. Stegen ovan gäller fortfarande för det som sparas i index.html. Är en match försenad och inte klar: lämna den till nästa körning.

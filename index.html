@@ -364,6 +364,7 @@ details p,details li{color:var(--mut);font-size:15px}
   .sam{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;background:#ffd23f;color:#141416;border-radius:6px;padding:4px 12px;margin-top:5px;font-weight:700}.sam b{font-family:var(--hd);font-size:24px;line-height:1.15}
   .lvp{display:inline-flex;align-items:center;gap:6px;background:#141416;color:#fff;font-size:12px;font-weight:700;line-height:1.3;padding:2px 9px;border-radius:999px;white-space:nowrap}.lvp i{width:8px;height:8px;border-radius:50%;background:#ff4040;animation:lvp 1.6s ease-in-out infinite}@keyframes lvp{50%{opacity:.25}}.cupc .lvp{margin-left:8px}
   .cupm .lvs,.schr .lvs{font-family:var(--hd);font-size:26px;line-height:1;white-space:nowrap}
+  .lvp.ny{background:#ffd23f;color:#141416;margin:3px 6px 0 0}.lvp.vt{background:var(--line);color:var(--ink);margin-top:3px}.lvp{white-space:normal}
   #livest{margin:0 0 14px}
   .lvh{display:grid;grid-template-columns:72px minmax(0,1fr);gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}.lvh:last-child{border-bottom:0}.lvh b{font-family:var(--hd);font-size:22px;line-height:1}.lvh small{display:block;color:var(--mut);font-size:13px}.lvh.eg span{font-weight:700}.lvh.eg small{font-weight:400}
   .kkort{padding:0;overflow:hidden}#karta{height:min(62vh,520px);min-height:340px;background:var(--line);z-index:0;font:inherit}#karta>p{padding:16px}
@@ -386,7 +387,7 @@ details p,details li{color:var(--mut);font-size:15px}
   <p class="note" id="livest" hidden></p>
   <div id="cupt"></div>
 </section>
-<p id="srcp" class="note" style="margin-top:24px">Källa: Profixio, matchloggar och laguppställningar. Uppdaterad <span id="upd"></span>.</p><p id="srcc" class="sub" style="font-size:14px;margin-top:20px" hidden>Källa: Lundaspelens spelschema och resultat. Uppdaterad 24 dec 2026.</p>
+<p id="srcp" class="note" style="margin-top:24px">Källa: Profixio, matchloggar och laguppställningar. Uppdaterad <span id="upd"></span>.</p><p id="srcc" class="sub" style="font-size:14px;margin-top:20px" hidden>Källa: Lundaspelens spelschema och resultat. Uppdaterad 24 dec 2026.<span id="tidst"></span></p>
 </main>
 
 <script>
@@ -968,7 +969,7 @@ function cupLag(c, l) {
   $('#cupsub').textContent = l.slut ? l.slut + '.' : '';
   return `<div class="grid">${sp.length ? `<div class="kpis w" style="grid-column:1/-1;margin:0">${[[sp.length, 'Matcher'], [v, 'Vinster'], [f1(Math.round(g / sp.length * 10) / 10), 'Gjorda per match'], [f1(Math.round(i / sp.length * 10) / 10), 'Insläppta per match']].map(([a, b]) => `<div class="kpi"><b>${a}</b><span>${b}</span></div>`).join('')}</div>` : ''}
     <div class="card"><span class="cupf g">Gruppspel</span><h2>${esc(l.g)}</h2><p class="note">${gm.some((m) => m.h != null) ? `${cupVL(gm)}. Högsbos poäng först. Tryck på en match för spelare och statistik.` : 'Alla i gruppen möter varandra en gång.'}</p>${cupLista(gm)}</div>
-    <div class="card"><span class="cupf g">Gruppspel</span><h2>${harTb ? 'Tabell' : 'Lagen i'} ${esc(l.g.toLowerCase())}</h2><div class="scroll"><table class="sticky tt"><thead><tr><th class="l">Lag</th><th>M</th><th>V</th><th>F</th><th>P</th><th>Gjorda</th><th>Insl.</th><th>+/−</th></tr></thead><tbody>${l.tb.map((r, k) => { const [n, w = 0, f = 0, a = 0, b = 0, p = 0] = r.split('|').map((x, i) => i ? +x : x); return `<tr class="${n === l.n ? 'me' : ''}"><td class="l">${harTb ? `${k + 1}. ` : ''}${esc(n)}</td><td>${w + f}</td><td>${w}</td><td>${f}</td><td class="s">${p}</td><td>${a}</td><td>${b}</td><td>${esc(sgn(a - b))}</td></tr>`; }).join('')}</tbody></table></div><p class="note" style="margin-top:8px">P är poäng, 2 per vinst. ${harTb ? 'Bara gruppmatcherna räknas i tabellen.' : 'Tabellen fylls i när matcherna spelats.'}${gm.some((m) => m.prel || liveNu(m)) ? ' Den uppdateras en stund efter matchen, inte live.' : ''}</p></div>
+    <div class="card"><span class="cupf g">Gruppspel</span><h2>${harTb ? 'Tabell' : 'Lagen i'} ${esc(l.g.toLowerCase())}</h2><div class="scroll"><table class="sticky tt"><thead><tr><th class="l">Lag</th><th>M</th><th>V</th><th>F</th><th>P</th><th>Gjorda</th><th>Insl.</th><th>+/−</th></tr></thead><tbody>${l.tb.map((r, k) => { const [n, w = 0, f = 0, a = 0, b = 0, p = 0] = r.split('|').map((x, i) => i ? +x : x); return `<tr class="${n === l.n ? 'me' : ''}"><td class="l">${harTb ? `${k + 1}. ` : ''}${esc(n)}</td><td>${w + f}</td><td>${w}</td><td>${f}</td><td class="s">${p}</td><td>${a}</td><td>${b}</td><td>${esc(sgn(a - b))}</td></tr>`; }).join('')}</tbody></table></div><p class="note" style="margin-top:8px">P är poäng, 2 per vinst. ${harTb ? 'Bara gruppmatcherna räknas i tabellen.' : 'Tabellen fylls i när matcherna spelats.'}${gm.some((m) => m.prel || liveNu(m)) ? ' Den följer cupens tabell och är inte live.' : ''}</p></div>
     ${sm.length ? `<div class="card w"><span class="cupf">Slutspel</span><h2>${esc(sm[0].steg.split(',')[0])}</h2><p class="note">${cupVL(sm)}. Högsbos poäng först. Den som förlorar är utslagen. Tryck på en match för spelare och statistik.</p>${cupLista(sm)}</div>` : ''}
     ${l.vag && !sm.length ? `<div class="card w"><span class="cupf">Slutspel</span><h2>Vägen vidare</h2><p class="note">Slutspelet börjar måndag 4 januari. Placeringen i gruppen avgör vilket slutspel laget går till och vem de möter först.</p>${cupVag(l)}</div>` : ''}</div>`;
 }
@@ -1029,7 +1030,7 @@ function showSchema() {
     const ms = vis.flatMap((x) => x.l.m.filter((m) => m.d === d).map((m) => [x, m])).sort((a, b) => a[1].t.localeCompare(b[1].t));
     const vantar = vis.filter((x) => !x.l.slut && !x.l.m.some(arSlut)), sp = d > '2027-01-03';
     const vag = d === '2027-01-04' && en && vantar.length ? `<p class="note">Slutspel. Placeringen i gruppen avgör vilken match som blir lagets första:</p>${en.l.vag.map((r, k) => { const [st, t, hall, mot] = r.split('|'); return `<div class="schr mo f-${en.f}"><span class="t">${t}</span><span class="mi"><span class="sl">Om ${['etta', 'tvåa', 'trea', 'fyra', 'femma'][k]}</span><strong>Mot ${esc(mot)}</strong><small>${esc(hall)} · ${esc(st)}</small></span>${en.f === 'eg' ? schSam(t) : ''}</div>`; }).join('')}` : '';
-    const tom = !sp || vag ? '' : vantar.length ? `<p class="note">${d === '2027-01-04' ? 'Slutspel. Matcherna läggs in när grupperna är klara. Välj ett lag för att se möjliga matcher.' : 'Semifinaler och finaler. Matcherna läggs in när det är klart vilka lag som går vidare.'}</p>` : ms.length ? '' : '<p class="note">Inga matcher.</p>';
+    const tom = !sp || vag ? '' : vantar.length ? `<p class="note">${d === '2027-01-04' ? 'Slutspel. Matcherna läggs in när grupperna är klara. Välj ett lag för att se möjliga matcher.' : 'Semifinaler och finaler. Matcherna läggs in när det är klart vilka lag som går vidare.'}</p>` : ms.length ? '' : `<p class="note">${sp && vis.some((x) => !x.l.slut) ? 'Matcher läggs in om laget går vidare.' : 'Inga matcher.'}</p>`;
     return `<div class="card w schd"><h2>${esc(cupDag(d))}</h2>${ms.map(([x, m]) => schRad(x, m)).join('')}${vag}${tom}</div>`; }).join('');
   $('#cupt').innerHTML = `<div class="schv" role="group" aria-label="Välj lag" id="schv">${kn('', 'Alla lag')}${kn('egna', 'Våra lag', 'eg')}${SCHL.map((x) => kn(x.id, x.namn, x.f)).join('')}</div>
     <p class="schf"><span class="f-eg"><i></i>Våra lag, GU14 (födda 2013)</span><span class="f-gu13"><i></i>F-14, flickor födda 2014</span><span class="f-bu14"><i></i>P-13, pojkar födda 2013</span></p><div class="cupv schdv" role="group" aria-label="Välj dag" id="schdv">${SCHD.map(([d, t]) => `<button data-schd="${d}" aria-pressed="${d === schDag}"${d ? '' : ' aria-label="Alla dagar"'}>${t}</button>`).join('')}</div><div class="grid">${dagar}</div>`;
@@ -1087,7 +1088,7 @@ function liveTolka(resp, id, lag) {
     lage: paus ? 'Paus' : q > 1 ? 'Förlängning' : 'Halvlek ' + (q + 1)};
 }
 const liveNu = (m) => m.h == null && m.lv;
-const livePill = (m) => liveNu(m) ? `<span class="lvp"><i></i>Live · ${m.lv.lage}</span>` : '';
+const livePill = (m) => liveNu(m) ? `<span class="lvp"><i></i>Live · ${m.lv.lage}</span>` : tidPill(m);
 const liveStall = (m) => liveNu(m) ? `<b class="lvs">${m.lv.h}–${m.lv.o}</b>` : '';
 let liveSen = 0, liveOk = 0, liveFel = false, livePagar = false, liveSig = '';
 const liveSida = () => curView === 'cup' && !/^#lundaspelen-20(25|26)/.test(location.hash) && !document.hidden;
@@ -1113,14 +1114,14 @@ async function liveTick() {
     try {
       const v = liveTolka(await liveKalla.hamta(m.id), m.id, l.n), gammal = nu > liveStart(m) + 108e5;
       ok++; if (gammal) m.sent = true;
-      if (!v.start || v.dold || (gammal && !v.slut)) { m.lv = null; if (eg) m.url = ''; return; }
+      m.koll = !v.start; if (!v.start || v.dold || (gammal && !v.slut)) { m.lv = null; if (eg) m.url = ''; return; }
       m.lv = v;
       if (eg) { if (v.hel) { CUPEV[m.id] = v.ev; Object.assign(l.sp, v.sp); } m.url = v.hel || (!v.slut && CUPEV[m.id]) ? `#lundaspelen-2027-${CUP27.indexOf(l) + 1}-${l.m.indexOf(m) + 1}` : ''; }
       if (v.slut) { m.h = v.h; m.o = v.o; m.prel = true; }
     } catch (e) {}
   }));
   livePagar = false; liveFel = !ok; if (ok) liveOk = Date.now();
-  const sig = LIVEM.map(({m}) => m.lv ? [m.h, m.lv.h, m.lv.o, m.lv.lage, m.lv.ev, m.url].join() : '').join('/');
+  const sig = LIVEM.map(({m}) => m.h == null && m.koll && liveKalla.nu() > liveStart(m) + 3e5 ? 'v' : m.lv ? [m.h, m.lv.h, m.lv.o, m.lv.lage, m.lv.ev, m.url].join() : '').join('/');
   if (sig !== liveSig && liveSida()) { liveSig = sig; liveRita(); }
   liveText();
 }
@@ -1291,6 +1292,42 @@ document.addEventListener('click', (e) => {
   if (e.target.closest('[data-kx]')) { karHall = null; karRuta(); }
   if (e.target.closest('[data-kalla]')) { karAlla = !karAlla; karRuta(); $('[data-kalla]').focus({preventScroll: true}); }
 });
+// ---- Tider från cupen (patch_tider) ----
+// Hämtas när Lundaspelen öppnas och därefter var 30:e minut kl. 08 till 20. Svarar inte cupen används GitHub-synkens kopia.
+const TIDLAG = Object.entries({88053272: CUP27[0], 88053276: CUP27[1], 89853298: CUP27[2], 88053264: CUPX[0], 88053268: CUPX[1], 88053260: CUPX[2]});
+let tidSen = 0, tidPagar = false;
+const spelade = (tb) => tb.reduce((n, r) => n + (+r.split('|')[1] || 0) + (+r.split('|')[2] || 0), 0);
+function tidIn(l, n) { // lägger in cupens uppgifter för ett lag, true om något ändrats
+  const eg = CUP27.includes(l); let ny = false;
+  n.m.forEach((r) => {
+    let m = l.m.find((x) => x.id === r.id);
+    if (!m) { if (!/slutspel/.test(r.steg)) return; m = {...r, h: null, o: null, lag: l.n, url: ''}; l.m.push(m); LIVEM.push({m, l, eg}); ny = true; return; }
+    if (m.d !== r.d || m.t !== r.t) { m.t0 = m.t0 || {d: m.d, t: m.t}; m.d = r.d; m.t = r.t; if (m.t0.d === m.d && m.t0.t === m.t) m.t0 = null; ny = true; }
+    if (r.hall && m.hall !== r.hall) { m.hall0 = m.hall0 || m.hall; m.hall = r.hall; if (m.hall0 === m.hall) m.hall0 = null; ny = true; }
+    if (/slutspel/.test(m.steg) && m.mot !== r.mot) { m.mot = r.mot; ny = true; }
+  });
+  if (ny) { l.m.sort((a, b) => (a.d + a.t).localeCompare(b.d + b.t)); if (eg) l.m.forEach((m, i) => { if (m.url) m.url = `#lundaspelen-2027-${CUP27.indexOf(l) + 1}-${i + 1}`; }); }
+  if (eg && n.tb.length === l.tb.length && spelade(n.tb) > 0 && spelade(n.tb) >= spelade(l.tb) && n.tb.join() !== l.tb.join()) { l.tb = n.tb; ny = true; }
+  return ny;
+}
+async function tidTick() {
+  if (tidPagar || !liveSida() || Date.now() > Date.parse('2027-01-07')) return;
+  tidPagar = true; tidSen = Date.now(); let ny = false, ok = 0, reserv = null;
+  if (!window.CupTider) await new Promise((r) => { const s = document.createElement('script'); s.src = 'lib/lundaspelen-tider.js'; s.onload = s.onerror = r; document.head.append(s); });
+  await Promise.all(TIDLAG.map(async ([id, l]) => {
+    let n; try { n = await CupTider.hamta(id); ok++; } catch (e) {
+      try { reserv = reserv || fetch('https://raw.githubusercontent.com/martinlandstrom/HogsbobasketF13/synk/lundaspelen-2027.json', {cache: 'no-cache'}).then((r) => r.json()); n = (await reserv).lag[id]; } catch (x) {}
+    }
+    if (n && tidIn(l, n)) ny = true;
+  }));
+  tidPagar = false;
+  if (ok) $('#tidst').textContent = ` Tider hämtade från cupen kl. ${new Date().toLocaleTimeString('sv-SE', {hour: '2-digit', minute: '2-digit'})}.`;
+  if (ny && liveSida()) { karSig = ''; liveRita(); }
+  if (ny) liveTick();
+}
+setInterval(() => { const t = new Date().getHours(); if (t >= 8 && t < 20 && Date.now() - tidSen > 18e5) tidTick(); }, 30000);
+document.addEventListener('visibilitychange', () => { if (Date.now() - tidSen > 6e4) tidTick(); });
+const tidPill = (m) => m.h != null ? '' : (m.t0 ? `<span class="lvp ny">Ny tid <s>${m.t0.d !== m.d ? esc(kortDag(m.t0)) + ' ' : ''}${esc(m.t0.t)}</s></span>` : '') + (m.hall0 ? `<span class="lvp ny">Ny hall <s>${esc(m.hall0)}</s></span>` : '') + (m.koll && !m.lv && liveKalla.nu() > liveStart(m) + 3e5 && liveKalla.nu() < liveStart(m) + 108e5 ? '<span class="lvp vt">Inte startad än enligt cupen</span>' : '');
 function showCup([, y, nr, mn]) {
   const kar = y === 'karta', sch = y === 'schema', c = CUP.find((x) => String(x.ar) === y) || CUP[0], l = c.lag[nr - 1];
   curView = 'cup'; if (!kar) karBort();
@@ -1333,7 +1370,7 @@ function route() {
     if (la) ledAllBygg(); else { buildSeason(); $('#tklass').textContent = D.klass || 'Flickor U14'; }
     renderSpelare(); renderSpd();
   }
-  if (cup) { showCup(location.hash.slice(1).split('-')); $('#livest').hidden = !liveSida() || !LIVEM.some(({m}) => liveNu(m)); liveTick(); return; }
+  if (cup) { showCup(location.hash.slice(1).split('-')); $('#livest').hidden = !liveSida() || !LIVEM.some(({m}) => liveNu(m)); liveTick(); if (Date.now() - tidSen > 6e4) tidTick(); return; }
   karBort(); cupChrome(false); if (!ledAll) document.title = `Högsbo Basket F13, statistik ${S[0].replace('/', '-')}`;
   if (/^m\d+$/.test(v0) && M.some((m) => m.match_id === v0.slice(1))) { sel = v0.slice(1); curView = 'match'; }
   else curView = ['match', 'spelare', 'tabell', 'djup'].includes(v0) ? v0 : 'sasong';
