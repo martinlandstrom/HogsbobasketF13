@@ -132,6 +132,7 @@ th[aria-sort=descending] button::after{content:" ▾"}th[aria-sort=ascending] bu
 })();
 </script>
 <main class="wrap">
+<div id="puff" hidden></div>
 <section id="v-sasong">
   <p class="lead" id="lead"></p>
   <p class="sub" id="leadsub"></p>
@@ -365,6 +366,7 @@ details p,details li{color:var(--mut);font-size:15px}
   .lvp{display:inline-flex;align-items:center;gap:6px;background:#141416;color:#fff;font-size:12px;font-weight:700;line-height:1.3;padding:2px 9px;border-radius:999px;white-space:nowrap}.lvp i{width:8px;height:8px;border-radius:50%;background:#ff4040;animation:lvp 1.6s ease-in-out infinite}@keyframes lvp{50%{opacity:.25}}.cupc .lvp{margin-left:8px}
   .cupm .lvs,.schr .lvs{font-family:var(--hd);font-size:26px;line-height:1;white-space:nowrap}
   .trupp{list-style:none;margin:6px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:0 18px}.trupp li{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}.trupp b{font-family:var(--hd);font-size:22px;line-height:1;color:var(--red);min-width:28px;text-align:right}
+  #puff{background:var(--card);border-radius:12px;border-left:6px solid var(--red);box-shadow:0 1px 6px #0002;padding:12px 14px 4px;margin:0 0 18px}#puff .pt{font-family:var(--hd);font-weight:700;font-size:19px;line-height:1;text-transform:uppercase;color:var(--red)}#puff a{display:flex;align-items:center;flex-wrap:nowrap;gap:10px;min-height:48px;padding:6px 0;color:inherit;text-decoration:none;font-weight:700}#puff a+a{border-top:1px solid var(--line)}#puff a>span:not(.lvp){flex:1;min-width:0}#puff small{display:block;font-weight:400;font-size:13px;color:var(--mut)}#puff b{font-family:var(--hd);font-size:26px;line-height:1;white-space:nowrap;text-align:right}#puff .lvp{flex:none}#puff i{font-style:normal}#puff a>i{color:var(--red);font-size:22px}
   .lvp.ny{background:#ffd23f;color:#141416;margin:3px 6px 0 0}.lvp.vt{background:var(--line);color:var(--ink);margin-top:3px}.lvp{white-space:normal}
   #livest{margin:0 0 14px}
   .lvh{display:grid;grid-template-columns:72px minmax(0,1fr);gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}.lvh:last-child{border-bottom:0}.lvh b{font-family:var(--hd);font-size:22px;line-height:1}.lvh small{display:block;color:var(--mut);font-size:13px}.lvh.eg span{font-weight:700}.lvh.eg small{font-weight:400}
@@ -1096,13 +1098,14 @@ const liveNu = (m) => m.h == null && m.lv;
 const livePill = (m) => liveNu(m) ? `<span class="lvp"><i></i>Live · ${m.lv.lage}</span>` : tidPill(m);
 const liveStall = (m) => liveNu(m) ? `<b class="lvs">${m.lv.h}–${m.lv.o}</b>` : '';
 let liveSen = 0, liveOk = 0, liveFel = false, livePagar = false, liveSig = '';
-const liveSida = () => curView === 'cup' && !/^#lundaspelen-20(25|26)/.test(location.hash) && !document.hidden;
+const liveSida = () => !document.hidden && (curView === 'cup' ? !/^#lundaspelen-20(25|26)/.test(location.hash) : puffSida());
 function liveText() {
   const n = LIVEM.filter(({m}) => liveNu(m)).length, el = $('#livest');
   el.hidden = !n && !liveFel;
   el.innerHTML = liveFel ? 'Får ingen kontakt med Lundaspelen just nu. Försöker igen automatiskt.' : `<span class="lvp"><i></i>Live</span> ${n === 1 ? '1 match pågår' : n + ' matcher pågår'}. Senast hämtat ${new Date(liveOk).toLocaleTimeString('sv-SE')}.`;
 }
 function liveRita() { // rita om utan att tappa läsplats eller markerad knapp
+  if (curView !== 'cup') { puffRita(); return; }
   const sc = [...document.querySelectorAll('#cupt .scroll')].map((x) => x.scrollLeft), y = scrollY, f = document.activeElement;
   const k = f && f.closest('#cupt') ? ['data-sch', 'data-schd', 'data-cupl', 'href'].filter((a) => f.hasAttribute(a)).map((a) => `[${a}="${CSS.escape(f.getAttribute(a))}"]`)[0] : null;
   showCup(location.hash.slice(1).split('-'));
@@ -1337,9 +1340,24 @@ async function tidTick() {
 setInterval(() => { const t = new Date().getHours(); if (t >= 8 && t < 20 && Date.now() - tidSen > 18e5) tidTick(); }, 30000);
 document.addEventListener('visibilitychange', () => { if (Date.now() - tidSen > 6e4) tidTick(); });
 const tidPill = (m) => m.h != null ? '' : (m.t0 ? `<span class="lvp ny">Ny tid <s>${m.t0.d !== m.d ? esc(kortDag(m.t0)) + ' ' : ''}${esc(m.t0.t)}</s></span>` : '') + (m.hall0 ? `<span class="lvp ny">Ny hall <s>${esc(m.hall0)}</s></span>` : '') + (m.koll && !m.lv && liveKalla.nu() > liveStart(m) + 3e5 && liveKalla.nu() < liveStart(m) + 108e5 ? '<span class="lvp vt">Inte startad än enligt cupen</span>' : '');
+// ---- Ruta på startsidan under cupen (patch_puff) ----
+const puffTid = () => liveKalla.nu() >= Date.parse('2027-01-01T00:00+01:00') && liveKalla.nu() < Date.parse('2027-01-06T00:00+01:00');
+const puffSida = () => !['cup', 'spelare'].includes(curView) && puffTid();
+let puffHtml = '';
+function puffRita() {
+  const el = $('#puff'), vis = puffSida(); el.hidden = !vis; if (!vis) return;
+  const lag = SCHL.filter((x) => x.f === 'eg'), nu = lag.flatMap((x) => x.l.m.filter(liveNu).map((m) => [x, m]));
+  const N = lag.map((x) => [x, nasta(x)]).filter(([, m]) => m && !liveNu(m)).sort((a, b) => (a[1].d + a[1].t).localeCompare(b[1].d + b[1].t))[0];
+  const idag = new Date(liveKalla.nu()).toLocaleDateString('sv-SE', {timeZone: 'Europe/Stockholm'});
+  const h = '<span class="pt">Lundaspelen</span>' + (nu.length ? nu.map(([x, m]) => `<a href="${m.url || '#lundaspelen-schema'}"><span>${esc(x.namn)} mot ${esc(m.mot)}<br>${livePill(m)}</span><b>${m.lv.h}–${m.lv.o}</b><i>›</i></a>`).join('')
+    : N ? `<a href="#lundaspelen-schema"><span><small>Nästa match</small>${esc(N[0].namn)} mot ${esc(N[1].mot)}<small>${esc(N[1].hall)}</small>${tidPill(N[1])}</span><b>${N[1].d === idag ? '' : `<small>${esc(kortDag(N[1]))}</small>`}${esc(N[1].t)}</b><i>›</i></a>`
+    : '<a href="#lundaspelen-schema"><span>Schema, resultat och slutspel</span><i>›</i></a>');
+  if (h !== puffHtml) { puffHtml = h; el.innerHTML = h; }
+}
+setInterval(puffRita, 30000);
 function showCup([, y, nr, mn]) {
   const kar = y === 'karta', sch = y === 'schema', c = CUP.find((x) => String(x.ar) === y) || CUP[0], l = c.lag[nr - 1];
-  curView = 'cup'; if (!kar) karBort();
+  curView = 'cup'; $('#puff').hidden = true; if (!kar) karBort();
   ['sasong', 'match', 'spelare', 'tabell', 'djup'].forEach((k) => { $('#v-' + k).hidden = true; });
   if (ledOpen) ledLock();
   cupChrome(true);
@@ -1384,6 +1402,7 @@ function route() {
   if (/^m\d+$/.test(v0) && M.some((m) => m.match_id === v0.slice(1))) { sel = v0.slice(1); curView = 'match'; }
   else curView = ['match', 'spelare', 'tabell', 'djup'].includes(v0) ? v0 : 'sasong';
   view(curView);
+  puffRita(); if (puffSida()) { liveTick(); if (Date.now() - tidSen > 6e4) tidTick(); }
 }
 const go = (id) => { sel = id; location.hash = T + '-m' + id; };
 $('#ledsea').addEventListener('click', (e) => { const b = e.target.closest('button[data-ls]'); if (b) location.hash = (b.dataset.ls) + '-spelare'; });
