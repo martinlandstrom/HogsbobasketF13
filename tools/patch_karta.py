@@ -7,17 +7,7 @@ JS = r"""// ---- Karta (patch_karta) ----
 // Lägen ur cupens hallregister, Fäladshallen ur OpenStreetMap: [namn, lat, lng, adress]. Hedda ligger i samma kvarter som Bollhuset.
 const HALLAR = [['Bollhuset', 55.703949, 13.17765, 'Fasanvägen 2, Lund'], ['Eoshallen', 55.696596, 13.201245, 'Arkivgatan 32, Lund'], ['Fäladshallen', 55.723914, 13.200092, 'Svenshögsvägen 25, Lund'], ['Gunnesbohallen', 55.72509, 13.166589, 'Gunnesbovägen 2, Lund'], ['Hedda Idrottshall', 55.703873, 13.177652, 'Vid Bollhuset, Lund'], ['Idrottshallen', 55.700979, 13.184199, 'Högevallsgatan, Lund'], ['ISLK', 55.701741, 13.204683, 'Linnégatan 2, Lund'], ['Katedralskolan', 55.700371, 13.189839, 'Stora Södergatan 22, Lund'], ['Lerbäckshallen', 55.713612, 13.181652, 'Öresundsvägen 2, Lund'], ['Slättängshallen', 55.678718, 13.073455, 'Industrigatan 1, Lomma'], ['Sparbanken Skåne Arena', 55.697252, 13.179815, 'Stattenavägen 25, Lund'], ['St Lars sportcenter', 55.688275, 13.183632, 'S:t Lars väg 92, Lund'], ['Tunahallen', 55.706958, 13.214722, 'Warholms väg 10, Lund'], ['Victoriastadion', 55.717935, 13.200959, 'Lovisastigen 4, Lund'], ['Vikingahallen', 55.698177, 13.243981, 'Tre högars väg 7, Lund'], ['Vipeholmshallen', 55.702289, 13.223981, 'Vipeholmsvägen 80 H, Lund'], ['Östra Torn', 55.710543, 13.23962, 'Musikantvägen 3, Lund']].map(([n, la, ln, adr]) => ({n, la, ln, adr}));
 const hallen = (s) => HALLAR.find((h) => h.n === s.replace(/ [A-D]$/, ''));
-// Boendet är krypterat och visas bara för den som öppnat familjelänken (#lundaspelen-karta-NYCKEL). Nyckeln finns inte i repot.
-const BOENDE = {iv: 'U+OSZWWc5ktfOrNv', ct: 'c7z5dl6hecJ+6DWqulKSmx6NhPMK0cji+CHFeWHm1XbN3Z6gWTAl42yprQ+bCDEatL1LHP6losgy4j5EDoRJrZ4UCI2Vydgy8UdJDxsttUYAV+ozDc7zEThxTOlu34+uHY1eSfX8DJjDvKPqsdHRTJftNl29uV1QyYmemLl75Hlu7V98ZMm9ofEc+oUDZOlTcwulXuW8urijCvgmX9kVF2Ws34cw/J/9JPehLn1VizM='};
-let karBo = null;
-async function karLasUpp(nyckel) {
-  try {
-    const u = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0)), k = await crypto.subtle.importKey('raw', await crypto.subtle.digest('SHA-256', new TextEncoder().encode(nyckel)), 'AES-GCM', false, ['decrypt']);
-    karBo = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name: 'AES-GCM', iv: u(BOENDE.iv)}, k, u(BOENDE.ct)))); karBo.bo = true;
-    try { localStorage.setItem('lundaspelen-boende', nyckel); } catch (e) {}
-    if (karta) { karSig = ''; karNalar(); karPassa(); } karInfo(); karRuta();
-  } catch (e) {}
-}
+const karBo = {n: 'Polhemsskolan', la: 55.701539, ln: 13.178324, adr: 'Trollebergsvägen 41, Lund', bo: true};
 const HUS = '<svg viewBox="0 0 60 64" aria-hidden="true"><clipPath id="khusk"><path d="M30 5 55 27H50V58H10V27H5Z"/></clipPath><path d="M30 5 55 27H50V58H10V27H5Z" fill="#d42222" stroke="#fff" stroke-width="7" stroke-linejoin="round"/><g clip-path="url(#khusk)"><path d="M0 0H60V64H0Z" fill="#bc1a1c"/><image href="apple-touch-icon.png" x="9" y="16" width="42" height="42"/></g></svg>';
 // nästa match: pågående eller första ospelade. Ospelade som borde vara slut hoppas över.
 const nasta = (x) => x.l.m.filter((m) => m.h == null && (liveNu(m) || liveStart(m) > liveKalla.nu() - 54e5)).sort((a, b) => (a.d + a.t).localeCompare(b.d + b.t))[0];
@@ -25,8 +15,8 @@ const vagUrl = (h) => /iPhone|iPad|Macintosh/.test(navigator.userAgent) ? `https
 const vagLank = (h) => `<a class="kvag" href="${vagUrl(h)}" target="_blank" rel="noopener">Vägbeskrivning</a>`;
 const meter = (a, b) => { const r = Math.PI / 180, x = Math.sin((a.la - b.la) * r / 2) ** 2 + Math.cos(a.la * r) * Math.cos(b.la * r) * Math.sin((a.ln - b.ln) * r / 2) ** 2; return 12742000 * Math.asin(Math.sqrt(x)); };
 const kmText = (m) => m < 950 ? Math.max(10, Math.round(m / 10) * 10) + ' m' : f1(Math.round(m / 100) / 10) + ' km';
-const avst = (h) => [karPos && kmText(meter(h, karPos)) + ' från dig', karBo && !h.bo && kmText(meter(h, karBo)) + ' från boendet'].filter(Boolean).join(', ') + ' (fågelvägen)';
-const harAvst = (h) => karPos || (karBo && !h.bo);
+const avst = (h) => [karPos && kmText(meter(h, karPos)) + ' från dig', !h.bo && kmText(meter(h, karBo)) + ' från Polhemsskolan'].filter(Boolean).join(', ') + ' (fågelvägen)';
+const harAvst = (h) => karPos || !h.bo;
 let karta = null, karLager = null, karJag = null, karPos = null, karVakt = null, karSig = '', karText = '';
 const kortDag = (m) => (SCHD.find(([d]) => d === m.d) || ['', m.d])[1];
 // Avskalad karta i Högsbos färger: egen stil på öppna vektordata från OpenFreeMap (OpenStreetMap)
@@ -99,7 +89,7 @@ function karFoljMig() {
 function karPassa() { // visa nästa hallar, och dig om du är i närheten
   if (!karta) return;
   const H = schLag().map(nasta).filter(Boolean).map((m) => hallen(m.hall)).filter(Boolean), P = (H.length ? H : HALLAR.filter((h) => h.n !== 'Slättängshallen')).map((h) => [h.la, h.ln]);
-  if (karBo) P.push([karBo.la, karBo.ln]);
+  P.push([karBo.la, karBo.ln]);
   if (karPos && Math.hypot(karPos.la - 55.705, (karPos.ln - 13.195) * .56) < .25) P.push([karPos.la, karPos.ln]);
   karta.fitBounds(P, {paddingTopLeft: [50, 60], paddingBottomRight: [165, 50], maxZoom: 15});
 }
@@ -141,7 +131,7 @@ function karNalar() {
     if (nu.length || sp) mk.bindTooltip(`<b>${esc(h.n)}</b>${nu.length ? '<br>' + nu.map(([x, m]) => `${esc(x.namn)} ${esc(kortDag(m))} ${esc(m.t)}`).join('<br>') : ''}`, {permanent: true, direction: nu.length ? 'right' : 'bottom', offset: nu.length ? [16, 0] : [0, 8], className: 'knamn' + (nu.length ? ' nu' : '')});
     h.mk = mk; mk.addTo(karLager);
   });
-  if (karBo) karBo.mk = L.marker([karBo.la, karBo.ln], {title: karBo.n, alt: karBo.n, zIndexOffset: 1500, icon: L.divIcon({className: 'khus', iconSize: [46, 49], iconAnchor: [23, 3], html: HUS})}).on('click', () => { karAlla = false; karHall = karBo; karRuta(); }).addTo(karLager);
+  karBo.mk = L.marker([karBo.la, karBo.ln], {title: karBo.n, alt: karBo.n, zIndexOffset: 1500, icon: L.divIcon({className: 'khus', iconSize: [46, 49], iconAnchor: [23, 3], html: HUS})}).on('click', () => { karAlla = false; karHall = karBo; karRuta(); }).addTo(karLager);
 }
 async function showKarta() {
   $('#cuplead').innerHTML = '<b>Karta</b> över hallarna';
@@ -153,7 +143,6 @@ async function showKarta() {
     <div class="grid"><div class="card w kkort"><div class="kwrap"><div id="karta" role="region" aria-label="Karta över hallarna"><p class="note">Kartan laddas.</p></div><div id="khall" role="region" aria-label="Vald hall" hidden></div></div><div class="kunder"><button type="button" id="karjag">Visa var jag är</button><span class="kforkl"><span><i class="nu"></i>Nästa match</span><span><i class="sp"></i>Senare matcher</span><span><i></i>Övriga hallar i cupen</span></span></div><p class="note" id="kartext" role="status" hidden></p></div>
     <div class="card w"><h2>Nästa match</h2><div id="karinfo"></div></div></div><p class="note" style="margin-top:14px">Din position används bara i din telefon och skickas inte till F13-sidan. Kartan bygger på OpenStreetMap.</p>`;
   karInfo();
-  let ny = ''; try { ny = localStorage.getItem('lundaspelen-boende') || ''; } catch (e) {} if (ny && !karBo) karLasUpp(ny);
   try { await karLadda(); } catch (e) { if ($('#karta')) $('#karta').innerHTML = '<p class="note">Kartan kunde inte laddas. Kontrollera uppkopplingen och ladda om sidan.</p>'; return; }
   if (!$('#karta') || karta) return;
   $('#karta').innerHTML = ''; karSig = '';
@@ -191,7 +180,7 @@ R = [
  ("  curView = 'cup';\n  ['sasong'", "  curView = 'cup'; if (!kar) karBort();\n  ['sasong'"),
  (">Schema</a>` + CUP.map(", ">Schema</a><a href=\"#lundaspelen-karta\"${kar ? ' aria-current=\"page\"' : ''}>Karta</a>` + CUP.map("),
  ("${x === c && !sch ? ' aria-current", "${x === c && !sch && !kar ? ' aria-current"),
- ("document.title = 'Schema, Lundaspelen 2027'; showSchema(); return; }", "document.title = 'Schema, Lundaspelen 2027'; showSchema(); return; }\n  if (kar) { $('#cupp').textContent = 'Lundaspelen 2027 · Lund, 2–5 januari'; document.title = 'Karta, Lundaspelen 2027'; if (nr) { history.replaceState(null, '', '#lundaspelen-karta'); karLasUpp(nr); } showKarta(); return; }"),
+ ("document.title = 'Schema, Lundaspelen 2027'; showSchema(); return; }", "document.title = 'Schema, Lundaspelen 2027'; showSchema(); return; }\n  if (kar) { $('#cupp').textContent = 'Lundaspelen 2027 · Lund, 2–5 januari'; document.title = 'Karta, Lundaspelen 2027'; if (nr) history.replaceState(null, '', '#lundaspelen-karta'); showKarta(); return; }"),
  ("  showSchema(); $('#schv [aria-pressed=true]').focus({preventScroll: true});\n", "  if ($('#karta')) { showKarta(); karPassa(); } else showSchema(); $('#schv [aria-pressed=true]').focus({preventScroll: true});\n"),
  ("  cupChrome(false); if (!ledAll)", "  karBort(); cupChrome(false); if (!ledAll)"),
 ]
