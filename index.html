@@ -986,7 +986,7 @@ function cupMatch(c, l, m, li, mi) {
 }
 // Schema dag för dag: egna lag och övriga Högsbolag, samling 45 minuter före egna matcher
 CUPX.forEach((l) => { l.m = l.m.map((x) => { const [d, t, hall, mot, res, steg, id] = x.split('|'), [h, o] = res ? res.split('-').map(Number) : [null, null]; return {d, t, hall, mot, h, o, steg, id, url: ''}; }); });
-const SCHL = CUP27.map((l, k) => ({id: 'e' + (k + 1), namn: 'Lag ' + (k + 1), f: 'eg', l})).concat(CUPX.map((l) => { const nr = l.n.replace('Högsbo Basket', '').trim(); return {id: l.k.toLowerCase() + nr, namn: l.k + (nr ? ' lag ' + nr : ''), f: l.k.toLowerCase(), l}; }));
+const SCHL = CUP27.map((l, k) => ({id: 'e' + (k + 1), namn: 'Lag ' + (k + 1), f: 'eg', l})).concat(CUPX.map((l) => { const nr = l.n.replace('Högsbo Basket', '').trim(); return {id: l.k.toLowerCase() + nr, namn: ({GU13: 'F-14', BU14: 'P-13'}[l.k] || l.k) + (nr ? ' Lag ' + nr : ''), f: l.k.toLowerCase(), l}; }));
 const samling = (t) => { const [h, m] = t.split(':').map(Number), x = h * 60 + m - 45; return `${String(Math.floor(x / 60)).padStart(2, '0')}:${String(x % 60).padStart(2, '0')}`; };
 let schVal = null, schDag = '';
 const SCHD = [['', 'Alla'], ['2027-01-02', 'Lör 2'], ['2027-01-03', 'Sön 3'], ['2027-01-04', 'Mån 4'], ['2027-01-05', 'Tis 5']];
@@ -1004,7 +1004,7 @@ function showSchema() {
     const tom = !sp || vag ? '' : vantar.length ? `<p class="note">${d === '2027-01-04' ? 'Slutspel. Matcherna läggs in när grupperna är klara. Välj ett lag för att se möjliga matcher.' : 'Semifinaler och finaler. Matcherna läggs in när det är klart vilka lag som går vidare.'}</p>` : ms.length ? '' : '<p class="note">Inga matcher.</p>';
     return `<div class="card w schd"><h2>${esc(cupDag(d))}</h2>${ms.map(([x, m]) => schRad(x, m)).join('')}${vag}${tom}</div>`; }).join('');
   $('#cupt').innerHTML = `<div class="schv" role="group" aria-label="Välj lag" id="schv">${kn('', 'Alla lag')}${kn('egna', 'Våra lag', 'eg')}${SCHL.map((x) => kn(x.id, x.namn, x.f)).join('')}</div>
-    <p class="schf"><span class="f-eg"><i></i>Våra lag, GU14 (födda 2013)</span><span class="f-gu13"><i></i>GU13, flickor födda 2014</span><span class="f-bu14"><i></i>BU14, pojkar födda 2013</span></p><div class="cupv schdv" role="group" aria-label="Välj dag" id="schdv">${SCHD.map(([d, t]) => `<button data-schd="${d}" aria-pressed="${d === schDag}"${d ? '' : ' aria-label="Alla dagar"'}>${t}</button>`).join('')}</div><div class="grid">${dagar}</div>`;
+    <p class="schf"><span class="f-eg"><i></i>Våra lag, GU14 (födda 2013)</span><span class="f-gu13"><i></i>F-14, flickor födda 2014</span><span class="f-bu14"><i></i>P-13, pojkar födda 2013</span></p><div class="cupv schdv" role="group" aria-label="Välj dag" id="schdv">${SCHD.map(([d, t]) => `<button data-schd="${d}" aria-pressed="${d === schDag}"${d ? '' : ' aria-label="Alla dagar"'}>${t}</button>`).join('')}</div><div class="grid">${dagar}</div>`;
 }
 document.addEventListener('click', (e) => {
   const dg = e.target.closest('[data-schd]');

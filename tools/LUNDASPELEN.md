@@ -10,7 +10,7 @@ Sajten nås bara med WebFetch, inte med curl. Lägg alltid till ett nytt värde 
 | 2 | Högsbo Basket 2, grupp 5 | https://lundaspelenbasketball.cupmanager.net/2027,sv,mobile/result/team/88053276?a=KLOCKSLAG |
 | 3 | Högsbo Basket 3, grupp 2 | https://lundaspelenbasketball.cupmanager.net/2027,sv,mobile/result/team/89853298?a=KLOCKSLAG |
 
-Schemat (#lundaspelen-schema) visar också tre andra Högsbolag, bara med resultat och slutspel, inga spelare och ingen tabell:
+Schemat (#lundaspelen-schema) visar också tre andra Högsbolag, bara med resultat och slutspel, inga spelare och ingen tabell. På sidan heter de F-14 Lag 1, F-14 Lag 2 och P-13 (cupens klasser GU13 och BU14):
 
 | LAG | Lag | Lagsida (WebFetch) |
 |---|---|---|
