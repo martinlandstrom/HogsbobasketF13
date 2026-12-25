@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Högsbo F13 på hemskärmen</title>
+<meta name="description" content="Så lägger du Högsbo Basket F13 som app på telefonen.">
+<meta property="og:title" content="Högsbo Basket F13 som app">
+<meta property="og:description" content="Matcher, resultat och tabeller direkt från hemskärmen. Så lägger du till den.">
+<meta property="og:image" content="https://martinlandstrom.github.io/HogsbobasketF13/icon-512.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
+<meta name="apple-mobile-web-app-title" content="Högsbo F13">
+<meta name="theme-color" content="#820000">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Khand:wght@600;700&family=Roboto+Condensed:wght@400;700&display=swap">
+<script>
+// Öppnad som app: visa statistiksidan, inte guiden
+if (matchMedia('(display-mode: standalone)').matches || navigator.standalone) location.replace('../');
+let fraga = null;
+addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); fraga = e; if (window.visaKnapp) visaKnapp(); });
+</script>
+<style>
+:root{color-scheme:light dark;--red:#e42b2b;--dark:#820000;--bg:light-dark(#f4f4f5,#121214);--card:light-dark(#fff,#1d1d21);--ink:light-dark(#141416,#f1f1f3);--mut:light-dark(#62626a,#a3a3ad);--line:light-dark(#e2e2e6,#3a3a42);--bar:light-dark(#ececef,#2a2a30);--hd:'Khand',Impact,'Arial Narrow',sans-serif}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.45 'Roboto Condensed','Arial Narrow',Arial,sans-serif}
+.w{max-width:560px;margin:0 auto;padding:0 16px}
+header{background:var(--dark);color:#fff;border-bottom:5px solid var(--red);padding:22px 0}
+header .w{display:flex;align-items:center;gap:16px}
+header img{width:76px;height:76px;border-radius:17px;flex:none}
+h1,h2{font-family:var(--hd);line-height:1.05;margin:0}
+h1{font-size:32px}
+header p{margin:4px 0 0;opacity:.9}
+main{padding:20px 0 48px}
+.val{display:flex;background:var(--bar);border-radius:999px;padding:4px;margin-bottom:18px}
+.val button{flex:1;border:0;background:none;color:inherit;font:700 20px var(--hd);min-height:44px;border-radius:999px;cursor:pointer}
+.val button[aria-pressed=true]{background:var(--dark);color:#fff}
+ol{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+li,.ruta{background:var(--card);border-radius:12px;padding:16px}
+li{display:grid;grid-template-columns:36px 1fr;gap:4px 12px;counter-increment:s}
+li::before{content:counter(s);width:36px;height:36px;border-radius:50%;background:var(--red);color:#fff;font:700 22px/38px var(--hd);text-align:center}
+li p{margin:4px 0 0}
+li small,.mut{color:var(--mut);font-size:16px}
+li small{display:block;margin-top:4px}
+.bild{grid-column:1/-1;margin-top:10px;background:var(--bar);border-radius:10px;padding:12px;display:flex;align-items:center;gap:10px;font-size:16px}
+.falt{flex:1;background:var(--card);border-radius:999px;padding:8px 14px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.kn{width:42px;height:42px;border-radius:50%;background:var(--card);display:grid;place-items:center;flex:none}
+.har{outline:3px solid var(--red);outline-offset:2px}
+.rad{flex:1;display:flex;justify-content:space-between;align-items:center;background:var(--card);border-radius:8px;padding:10px 14px}
+.bild img{width:42px;height:42px;border-radius:10px}
+svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.stor{display:block;width:100%;border:0;border-radius:12px;background:var(--red);color:#fff;font:700 24px var(--hd);min-height:58px;cursor:pointer;text-align:center;text-decoration:none;line-height:58px}
+.ruta{margin-bottom:16px}.ruta h2{font-size:24px;margin-bottom:6px}.ruta p{margin:0 0 12px}
+.qr{text-align:center}.qr img{width:min(240px,70%);background:#fff;border-radius:12px;padding:10px}.qr p{margin:8px 0 0}
+.till{margin:22px 0 0;text-align:center}.till a{color:inherit}
+:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+</style>
+</head>
+<body>
+<svg hidden><symbol id="dela" viewBox="0 0 24 24"><path d="M12 15V3M8 7l4-4 4 4M8 11H5v10h14V11h-3"/></symbol><symbol id="plus" viewBox="0 0 24 24"><path d="M4 4h16v16H4zM12 8v8M8 12h8"/></symbol><symbol id="tre" viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="4"/></symbol><symbol id="trev" viewBox="0 0 24 24"><path d="M12 5v.01M12 12v.01M12 19v.01" stroke-width="4"/></symbol></svg>
+<header><div class="w"><img src="../icon-192.png" alt=""><div><h1>Högsbo F13 som app</h1><p>Matcher, resultat och tabeller från hemskärmen. Gratis och utan App Store.</p></div></div></header>
+<main><div class="w">
+  <div class="ruta qr" id="dator" hidden><h2>Öppna på telefonen</h2><p>Rikta kameran mot koden.</p><img src="qr.svg" alt="QR-kod till den här sidan"></div>
+  <div class="ruta" id="inne" hidden><h2 id="inneh"></h2><p id="innet"></p><a class="stor" id="krom" hidden>Öppna i Chrome</a><button class="stor" id="kopiera" hidden>Kopiera länken</button></div>
+  <div class="val" role="group" aria-label="Välj telefon"><button data-t="iphone" aria-pressed="true">iPhone</button><button data-t="android" aria-pressed="false">Android</button></div>
+
+  <section id="iphone">
+    <ol>
+      <li><div><p id="ip1">Tryck på <b>de tre prickarna</b> längst ner till höger och sedan på <b>Dela</b>.</p><small id="ip1s">Ser du Dela-knappen direkt trycker du på den i stället.</small></div>
+        <div class="bild" id="ipbild" aria-hidden="true"><span class="falt">martinlandstrom.github.io</span><span class="kn har"><svg class="i"><use href="#tre"/></svg></span><span class="kn"><svg class="i"><use href="#dela"/></svg></span></div></li>
+      <li><div><p>Bläddra ner och tryck på <b>Lägg till på hemskärmen</b>.</p><small>Syns den inte? Tryck på Visa mer.</small></div>
+        <div class="bild" aria-hidden="true"><span class="rad har">Lägg till på hemskärmen <svg class="i"><use href="#plus"/></svg></span></div></li>
+      <li><div><p>Tryck på <b>Lägg till</b>.</p><small>Står det Öppna som webbapp ska det vara på.</small></div>
+        <div class="bild" aria-hidden="true"><img src="../icon-192.png" alt=""><span style="flex:1">Högsbo F13</span><span class="har" style="border-radius:999px;background:var(--card);padding:8px 16px">Lägg till</span></div></li>
+    </ol>
+  </section>
+
+  <section id="android" hidden>
+    <div class="ruta" id="snabb" hidden><h2>Ett tryck räcker</h2><p>Tryck på knappen och välj Installera.</p><button class="stor" id="inst">Installera Högsbo F13</button></div>
+    <p class="mut" id="ellertext" hidden>Fungerar inte knappen? Gör så här:</p>
+    <ol>
+      <li><div><p>Tryck på <b>de tre prickarna</b> uppe till höger i Chrome.</p></div>
+        <div class="bild" aria-hidden="true"><span class="falt">martinlandstrom.github.io</span><span class="kn har"><svg class="i"><use href="#trev"/></svg></span></div></li>
+      <li><div><p>Tryck på <b>Lägg till på startskärmen</b>.</p><small>Det kan också stå Installera app.</small></div>
+        <div class="bild" aria-hidden="true"><span class="rad har">Lägg till på startskärmen <svg class="i"><use href="#plus"/></svg></span></div></li>
+      <li><div><p>Tryck på <b>Installera</b>.</p></div>
+        <div class="bild" aria-hidden="true"><img src="../icon-192.png" alt=""><span style="flex:1">Högsbo F13</span><span class="har" style="border-radius:999px;background:var(--card);padding:8px 16px">Installera</span></div></li>
+    </ol>
+  </section>
+
+  <div class="ruta" id="klar" hidden style="margin-top:16px"><h2>Klart!</h2><p style="margin:0">Högsbo F13 ligger nu bland dina appar.</p></div>
+  <p class="till"><a href="../">Gå till statistiksidan utan att installera</a></p>
+</div></main>
+<script>
+const $ = (s) => document.querySelector(s), ua = navigator.userAgent;
+const ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1), android = /Android/.test(ua);
+const URLEN = 'https://martinlandstrom.github.io/HogsbobasketF13/installera/';
+function valj(t) {
+  ['iphone', 'android'].forEach((x) => { $('#' + x).hidden = x !== t; });
+  document.querySelectorAll('.val button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.t === t));
+}
+document.querySelectorAll('.val button').forEach((b) => b.addEventListener('click', () => valj(b.dataset.t)));
+valj(android ? 'android' : 'iphone');
+$('#dator').hidden = ios || android;
+// Chrome med flera på iPhone har Dela i adressfältet. Safari på iPad har den uppe till höger.
+if (ios && /CriOS|FxiOS|EdgiOS/.test(ua)) { $('#ip1').innerHTML = 'Tryck på <b>Dela</b> i webbläsaren.'; $('#ip1s').textContent = 'Den ligger i adressfältet eller i menyn. Hittar du den inte går det bra att öppna sidan i Safari.'; $('#ipbild').hidden = true; }
+else if (ios && !/iPhone|iPod/.test(ua)) { $('#ip1').innerHTML = 'Tryck på <b>Dela</b> uppe till höger.'; $('#ip1s').hidden = true; $('#ipbild').hidden = true; }
+// Öppnad inne i en annan app (Messenger, Instagram med flera): därifrån går det ofta inte att lägga till
+const inne = /FBAN|FBAV|FB_IAB|Instagram|Snapchat|Line\//.test(ua) || (ios && !/Safari\//.test(ua)) || (android && /; wv\)/.test(ua));
+if (inne) {
+  $('#inne').hidden = false;
+  $('#inneh').textContent = android ? 'Öppna i Chrome först' : 'Öppna i Safari först';
+  $('#innet').textContent = android ? 'Du är inne i en annan app, därifrån går det inte att installera.' : 'Du är inne i en annan app. Kopiera länken, öppna Safari och klistra in den i adressfältet.';
+  if (android) { $('#krom').hidden = false; $('#krom').href = 'intent://' + URLEN.slice(8) + '#Intent;scheme=https;package=com.android.chrome;end'; }
+  else $('#kopiera').hidden = false;
+}
+$('#kopiera').addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText(URLEN); $('#kopiera').textContent = 'Kopierad'; }
+  catch (e) { $('#innet').textContent = 'Kopiera länken och klistra in den i Safari: ' + URLEN; $('#kopiera').hidden = true; }
+});
+function visaKnapp() { $('#snabb').hidden = $('#ellertext').hidden = false; if (!ios) valj('android'); }
+if (fraga) visaKnapp();
+$('#inst').addEventListener('click', async () => {
+  if (!fraga) return;
+  const f = fraga; fraga = null; f.prompt(); await f.userChoice; $('#snabb').hidden = $('#ellertext').hidden = true;
+});
+addEventListener('appinstalled', () => { $('#klar').hidden = false; $('#klar').scrollIntoView({block: 'center'}); });
+</script>
+</body>
+</html>

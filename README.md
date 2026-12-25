@@ -15,3 +15,5 @@ Sidan visas på GitHub Pages: https://martinlandstrom.github.io/HogsbobasketF13/
 Data kommer från matchloggar och laguppställningar i Profixio. Högsbos spelare visas med förnamn och efternamnsinitial, motståndarnas spelare med tröjnummer.
 
 Hela sidan är en fristående fil, `index.html`.
+
+**Webbapp:** https://martinlandstrom.github.io/HogsbobasketF13/installera/ visar hur sidan läggs på hemskärmen (iPhone och Android). Ikon och namn styrs av `manifest.webmanifest`. Byggs index.html om: kör `python3 tools/patch_app.py index.html` sist.
