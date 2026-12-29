@@ -1,0 +1,227 @@
+{
+ "ar": [
+  {
+   "ar": 2026,
+   "klass": "GU13",
+   "antal": 60,
+   "klar": true,
+   "nar": "Göteborg, 14–17 maj",
+   "info": "Ettan och tvåan i gruppen gick till A-slutspel, trean och fyran till B-slutspel.",
+   "lag": [
+    {
+     "n": "Högsbo Basket röd",
+     "sp": {
+      "5": "Ida N.",
+      "8": "Iris Y.",
+      "9": "Kalina S.",
+      "20": "Alice P.",
+      "22": "Tyra G.",
+      "24": "Smilla B.",
+      "27": "Lucia M.",
+      "29": "Atrisa S.",
+      "30": "Minou K.",
+      "88": "Elisa E."
+     },
+     "g": "Grupp J",
+     "slut": "Tvåa i gruppen, sextondelsfinal i A-slutspelet",
+     "m": [
+      "2026-05-14|11:15|Gothia Arena 3|Langhus Lions|10-17|Grupp J|77626520",
+      "2026-05-14|18:45|Gothia Arena 3|Alvik Basket 3|26-20|Grupp J|77626522",
+      "2026-05-15|17:15|Gothia Arena 3|Täby basket|28-13|Grupp J|77626525",
+      "2026-05-16|12:00|Gothia Arena 3|Skuru Basket F13 Grön|22-24|A-slutspel, sextondelsfinal|77626626"
+     ],
+     "tb": [
+      "Langhus Lions|2|1|52|45|4",
+      "Högsbo Basket röd|2|1|64|50|4",
+      "Täby basket|1|2|63|76|2",
+      "Alvik Basket 3|1|2|59|67|2"
+     ]
+    },
+    {
+     "n": "Högsbo Basket vit",
+     "sp": {
+      "1": "Evelina F.",
+      "12": "Maja B.",
+      "18": "Amelie K.",
+      "19": "Billie K.",
+      "21": "Hilda B.",
+      "23": "Vera W.",
+      "31": "Sila Z.",
+      "33": "Emma S.",
+      "63": "Nemi L."
+     },
+     "g": "Grupp I",
+     "slut": "Tvåa i gruppen, sextondelsfinal i A-slutspelet",
+     "m": [
+      "2026-05-14|09:45|Gothia Arena 3|Alvesta Tigers Basketball club|12-26|Grupp I|77626506",
+      "2026-05-14|12:00|Gothia Arena 3|Alvik Basket 2|19-10|Grupp I|77626508",
+      "2026-05-15|18:45|Gothia Arena 3|Lidingö Basket 2|23-11|Grupp I|77626511",
+      "2026-05-16|12:45|Gothia Arena 1|Fryshuset Basket Svart 2|14-28|A-slutspel, sextondelsfinal|77626627"
+     ],
+     "tb": [
+      "Alvesta Tigers Basketball club|3|0|78|27|6",
+      "Högsbo Basket vit|2|1|54|47|4",
+      "Alvik Basket 2|1|2|33|49|2",
+      "Lidingö Basket 2|0|3|31|73|0"
+     ]
+    },
+    {
+     "n": "Högsbo Basket svart",
+     "sp": {
+      "4": "Alma A.",
+      "10": "Linnea F.",
+      "13": "Lowa V.",
+      "16": "Lara C.",
+      "32": "Amelia S.",
+      "36": "Ingrid T.",
+      "64": "Greta N.",
+      "71": "Ingrid E.",
+      "92": "Amina A.",
+      "99": "Manessa K."
+     },
+     "g": "Grupp L",
+     "slut": "Tvåa i gruppen, sextondelsfinal i A-slutspelet",
+     "m": [
+      "2026-05-14|14:15|Gothia Arena 3|Växjö Ravens BBK|23-3|Grupp L|77626552",
+      "2026-05-14|21:00|Gothia Arena 3|Spånga Basketbollklubb 2 Blå|16-19|Grupp L|77626558",
+      "2026-05-15|15:00|Gothia Arena 3|Hässelby HEAT|37-35|Grupp L|77626560",
+      "2026-05-16|09:00|Mölnlycke Idrottshall B|KFUM Blackebergs IK Grå 1|9-32|A-slutspel, sextondelsfinal|77626644"
+     ],
+     "tb": [
+      "Spånga Basketbollklubb 2 Blå|3|0|81|38|6",
+      "Högsbo Basket svart|2|1|76|57|4",
+      "Hässelby HEAT|1|2|85|73|2",
+      "Växjö Ravens BBK|0|3|17|91|0"
+     ]
+    }
+   ]
+  },
+  {
+   "ar": 2025,
+   "klass": "EBG12",
+   "antal": 20,
+   "klar": true,
+   "nar": "Göteborg, 29 maj–1 juni",
+   "info": "Easy Basket, sex korta perioder per match. Ettan och tvåan i gruppen gick till A-slutspel, trean och fyran till B-slutspel.",
+   "lag": [
+    {
+     "n": "Högsbo Basket röd",
+     "sp": {
+      "1": "Evelina F.",
+      "7": "Una R.",
+      "16": "Lara C.",
+      "18": "Amelie K.",
+      "20": "Alice P.",
+      "24": "Smilla B.",
+      "27": "Lucia M.",
+      "36": "Ingrid T.",
+      "92": "Amina A."
+     },
+     "g": "Grupp A",
+     "slut": "Fyra i gruppen, silver i B-slutspelet",
+     "m": [
+      "2025-05-29|10:30|Skrinnarhallen Ruddalen 4|Danderyd Basket 1|14-76|Grupp A|63596042",
+      "2025-05-29|14:15|Skrinnarhallen Ruddalen 4|Team 4Q|20-36|Grupp A|63596046",
+      "2025-05-30|13:30|Skrinnarhallen Ruddalen 4|Alvik Basket 2|15-48|Grupp A|63596048",
+      "2025-05-31|11:15|Skrinnarhallen Ruddalen 2|Partille basket|41-10|B-slutspel, kvartsfinal|63596137",
+      "2025-05-31|15:45|Skrinnarhallen Ruddalen 4|Skuru Basket 1 vit|27-25|B-slutspel, semifinal|63596134",
+      "2025-05-31|18:45|Skrinnarhallen Ruddalen 3|Team 4Q|25-29|B-slutspel, final|63596129"
+     ],
+     "tb": [
+      "Danderyd Basket 1|3|0|186|40|6",
+      "Alvik Basket 2|2|1|114|99|4",
+      "Team 4Q|1|2|64|114|2",
+      "Högsbo Basket röd|0|3|49|160|0"
+     ]
+    },
+    {
+     "n": "Högsbo Basket vit",
+     "sp": {
+      "5": "Ida N.",
+      "8": "Iris Y.",
+      "10": "Linnea F.",
+      "21": "Hilda B.",
+      "22": "Tyra G.",
+      "23": "Vera W.",
+      "29": "Atrisa S.",
+      "30": "Minou K.",
+      "64": "Greta N."
+     },
+     "g": "Grupp E",
+     "slut": "Trea i gruppen, semifinal i B-slutspelet",
+     "m": [
+      "2025-05-29|15:45|Skrinnarhallen Ruddalen 4|Skuru Basket 2 grön|20-30|Grupp E|63596103",
+      "2025-05-29|18:00|Skrinnarhallen Ruddalen 4|Fryshuset Maria|21-18|Grupp E|63596105",
+      "2025-05-30|09:00|Skrinnarhallen Ruddalen 4|Lommedalens IL|16-27|Grupp E|63596108",
+      "2025-05-31|12:00|Skrinnarhallen Ruddalen 4|Kungsbacka Basket|32-19|B-slutspel, kvartsfinal|63596133",
+      "2025-05-31|15:45|Skrinnarhallen Ruddalen 3|Team 4Q|17-19|B-slutspel, semifinal|63596130"
+     ],
+     "tb": [
+      "Skuru Basket 2 grön|3|0|117|48|6",
+      "Lommedalens IL|2|1|80|74|4",
+      "Högsbo Basket vit|1|2|57|75|2",
+      "Fryshuset Maria|0|3|40|97|0"
+     ]
+    },
+    {
+     "n": "Högsbo Basket svart",
+     "sp": {
+      "4": "Alma A.",
+      "13": "Lowa V.",
+      "19": "Billie K.",
+      "31": "Sila Z.",
+      "32": "Amelia S.",
+      "63": "Nemi L.",
+      "88": "Elisa E.",
+      "99": "Manessa K."
+     },
+     "g": "Grupp B",
+     "slut": "Fyra i gruppen, kvartsfinal i B-slutspelet",
+     "m": [
+      "2025-05-29|12:45|Skrinnarhallen Ruddalen 4|Skuru Basket 1 vit|29-36|Grupp B|63596059",
+      "2025-05-30|10:30|Skrinnarhallen Ruddalen 4|Spånga Basketbollklubb Vit|12-28|Grupp B|63596061",
+      "2025-05-30|16:30|Skrinnarhallen Ruddalen 4|Malbas svart 1|27-43|Grupp B|63596064",
+      "2025-05-31|09:00|Skrinnarhallen Ruddalen 1|Växjö Ravens BBK|49-6|B-slutspel, åttondelsfinal|63596132",
+      "2025-05-31|12:00|Skrinnarhallen Ruddalen 3|Team 4Q|17-26|B-slutspel, kvartsfinal|63596131"
+     ],
+     "tb": [
+      "Malbas svart 1|3|0|143|71|6",
+      "Spånga Basketbollklubb Vit|2|1|90|77|4",
+      "Skuru Basket 1 vit|1|2|65|111|2",
+      "Högsbo Basket svart|0|3|68|107|0"
+     ]
+    }
+   ]
+  }
+ ],
+ "ev": {
+  "63596042": "h227 h216 a20 aF1 h11 a29 a20 a21 a25 a21 a25 | a211 a25 a26 a25 a25 a25 | a29 h21 a29 a214 a214 a20 a214 | a25 h27 a211 a25 h27 a26 a25 | h120 a211 a20 a20 a21 a214 a20 | a25 a15 hF1 a15 h216 a25 a25 a25 a25 a25 a25",
+  "63596046": "h236 aF33 a233 h124 h224 h224 | a212 a210 a19 hF1 a210 a210 h21 a231 | hF24 h224 a212 a213 h224 h124 aF9 hF24 | a218 a218 a218 a210 h227 | a218 h21 a218 hF1 a218 h21 hF24 | a213 a213 hF20 a113",
+  "63596048": "a222 h224 a213 a213 h224 aF5 h11 | a217 a11 a25 hF20 h118 a213 aF8 aF13 aF5 aF1 | hF20 h224 a213 h17 aF8 a213 a25 a213 | a217 a23 a217 hF18 a13 a217 a11 | a213 a13 a213 hF7 a23 | a21 a217 a217 a217 h236 h21 a217 h21",
+  "63596137": "h236 h21 a16 a15 hF16 hF18 aF14 | a15 hF18 h224 h21 h218 h224 h224 | h27 h21 | h224 h227 h224 hF7 h224 h292 h17 h224 | h216 a214 a114 hF20 h220 a215 | h21 a27 h224 h27",
+  "63596134": "h224 aF14 h224 h224 aF14 aF23 a223 a114 hF16 a123 hF27 | a23 aF14 h27 aF42 aF3 h11 a23 aF14 h27 h17 aF14 hF7 | aF12 h136 aF12 hF36 h220 | a23 a13 hF18 a214 a213 hF7 hF7 h21 hF16 a214 h17 aF3 | hF92 aF12 h127 aF14 h224 aF13 a213 hF18 | a23 a127 hF24 a13 hF20 a223 h17 h21 h17 aF18 h224",
+  "63596129": "aF10 a218 a218 h21 aF18 a29 | h124 aF18 h224 hF27 a213 h216 a218 hF27 a212 aF18 h216 aF18 | hF36 a213 a213 | aF32 a210 h227 h218 aF18 h224 h21 h21 aF18 | hF92 a213 aF12 aF33 hF92 a212 aF13 a113 | aF10 hF27 h224 aF18 h21 hF24 a213 hF1 h21 a213 a213 aF12 aF9",
+  "63596103": "a22 a221 h25 a211 a217 | a219 a219 a28 a28 a232 | h229 h28 aF9 h28 a217 h25 aF21 h28 | a219 h230 h222 a222 hF30 h264 | a232 h210 a232 a22 | ",
+  "63596105": "h210 a222 aF2 aF24 h15 h264 aF2 a224 | a24 h28 h25 aF4 | h210 a224 h210 hF64 | aF4 h229 a24 aF22 hF29 | a14 hF5 aF9 a29 aF12 h223 a29 | h28 hF5 a24 h28 a19 hF5",
+  "63596108": "h230 a259 a243 h264 aF43 | a218 h18 h25 a218 | a243 a243 a140 hF29 | a112 hF64 h18 aF18 a256 hF10 a256 a156 hF64 a119 | h230 aF59 h25 h230 | a218 h210 a256 aF18 hF10 a112 a218",
+  "63596133": "h28 a15 hF10 a113 hF5 h25 h25 hF23 h25 | h222 a245 hF22 a24 hF10 | h230 h25 h25 hF29 aF13 h221 a22 h230 aF55 h130 aF45 h229 | hF21 a24 | h230 a15 hF10 a15 hF30 h230 aF41 h130 aF32 | h28 a113 hF29 a245 a22 h25 a245",
+  "63596130": "a218 aF12 h110 aF33 a113 hF5 hF10 | a218 h15 h210 aF18 a232 hF8 h18 aF18 a213 | h230 h25 hF5 hF30 a118 aF10 hF5 hF5 | a213 a218 a110 hF21 h18 aF13 h210 a113 hF10 | aF33 hF8 a132 a213 aF13 h264 h230 | aF18 aF18 hF10 aF18 h110 aF18",
+  "63596059": "a214 a214 h219 | a214 a23 h24 a223 a242 h231 a242 h263 a20 | h219 a213 h299 | h219 a23 a23 h231 a20 | h24 a213 h24 a213 aF12 h14 | a23 h231 h299 a223 a242 h299 a23 h231",
+  "63596061": "h232 a218 a26 | aF7 a29 | a26 hF19 a26 h232 a26 hF31 h24 a218 a16 | a21 hF88 a17 | a216 a29 aF9 a29 hF19 | h263 h24 a216 h24 a26",
+  "63596064": "a11 h14 a21 a262 h263 a262 | h232 a214 h299 | a29 a26 h213 h288 a21 h213 a210 a29 a29 a29 | a26 h219 a210 h299 a26 | a262 a11 h288 a262 a29 | h231 a26 h231 h231 h231 a11 a21 a26",
+  "63596132": "h231 aF9 h231 hF32 | h263 aF13 h132 aF10 h163 aF9 h119 aF13 h131 h24 aF6 h119 | h231 aF9 h232 hF32 h232 hF31 a110 h232 | aF9 h132 h263 h263 h213 h263 hF4 a16 h288 h263 | h299 hF32 a17 h232 aF10 aF10 h299 h299 | h24 hF4 a16 aF19 h119 h263 h288 a213",
+  "63596131": "aF33 h14 a29 aF13 aF13 | hF19 aF13 h119 h113 a118 h219 hF19 hF31 a118 aF13 | aF18 a112 a218 hF4 h24 a213 | h299 a212 a110 hF31 hF13 hF4 h231 h299 a212 h299 | a112 hF13 a132 hF31 hF19 hF19 a218 | h219 a212 hF4 a212 aF12 aF9 hF32 a210 a29",
+  "77626520": "a211 a214 a233 hF30 h25 aTx hF8 a133 a133 hF30 a20 | h227 aF0 hF30 a215 h25 hF9 hF24 h224 h224 aTx aF33 aF11 a211 a20 hF24 hF24 a10",
+  "77626522": "hF24 a110 h224 h222 aF23 h224 aF14 h25 hF29 a214 aF31 h15 h15 h25 a23 a25 a23 hF9 aF5 h124 h124 h288 hF24 a110 aF12 h124 | hF5 hF29 aF3 aF20 h25 hF24 a210 hF24 a122 a122 a222 aF3 h124 hF8 hTx aTx a23 aF19 h220 a212 aF19 h224 aF3 h124 h124",
+  "77626525": "h25 a230 h227 a243 aF16 h15 h15 a230 aF16 h124 h124 a230 h222 aF43 h224 hF24 h224 a230 hF22 aTx hF29 h220 a243 h129 aF4 | hF24 h224 aF42 h124 h124 aTx hF5 aF42 aF43 h129 h28 h227 hF24 a142 h29 hF24",
+  "77626626": "aF8 hF24 a117 h224 a217 hF8 a317 aF12 h230 hF29 aF78 a28 hF88 aTx h220 a28 hF20 h224 a28 aF9 | h222 a28 a28 aF12 a226 aF26 h28 hF5 aTx h288 a23 h224 aF17 h224 aF26 hF30 h227 hF29 hF20 hF9 a28 aF26 h288 a28 aF12 aF12",
+  "77626506": "hF31 a212 h333 a212 h233 a211 a21 a27 a21 hF31 hF63 a11 | aF12 h133 a212 a213 a28 a212 a212 hF31 h219 aF10 aF10 a21 aTx h233 aF9 h121 hF31 a19 aF9 h119",
+  "77626508": "aF21 h21 hF33 hF1 h233 aTx a215 h233 aF11 aF11 h133 aF11 hF23 | hF21 a114 aF15 hF21 a215 aF15 h212 hF33 h233 h21 aTx hF33 h218 a215 a214 hF1 a115 h219 h21 hF19 aF15",
+  "77626511": "aF19 h231 hF21 aF21 a219 h233 hF23 aTx aF14 h219 h233 h233 hF33 a119 | aF14 a29 h21 hF19 a119 aF9 aF9 h163 a221 aTx a219 aF19 hF33 h21 hF31 h233 h233 hF1 aF19 h119 hF1 a119 aF9 h163 h163 aF14 aF14 h121",
+  "77626627": "h263 a311 aF15 aF15 a311 aF24 hF33 a110 a210 aF24 a210 hF33 a115 aF15 h263 hF63 aF15 h221 a219 aF10 a210 aF10 | h233 hF23 hF19 aF24 h119 hF19 hF1 a110 hF63 hTx aF10 a210 a219 hF63 a115 hF23 a215 a211 h233 h21 aF24 h133 a210",
+  "77626552": "h292 aF10 h192 h264 aF4 h299 aF5 h299 hF4 a16 hF32 aF8 h164 h164 | h299 h24 h292 h24 hF4 h24 h299 aF11 aF12 a212",
+  "77626558": "h292 a215 hF64 h299 aF24 h299 hF4 a125 aF22 h14 a224 h24 h24 aTx hF99 a17 hF99 hF13 aF25 a225 | a222 hF99 a315 hTx hF32 a122 hF4 hF16 h236 aF15 h236 aTx aF22 h192 hF10 a124 aF22 a224 hF64 hF16 hF16 a124 a124 hF10",
+  "77626560": "h213 h292 h24 aF3 h264 a27 a27 h236 a215 h216 aF8 a27 hF64 a27 a213 h264 hF36 a27 h264 aF15 | a28 hF99 a18 a33 h213 h24 h24 a215 h24 a28 h236 a221 aF8 h271 hF71 h299 hF4 a33 h264 aF21 h14 h299 aF15 a215 a27 a23 h216",
+  "77626644": "a296 aF10 h164 a22 hF16 a123 a22 a22 h236 a270 hF10 a29 aF4 a29 a24 a210 h264 a22 | a22 hF64 a29 aF70 a210 hF64 a123 h292 h292 a22 a24 aF70"
+ }
+}
