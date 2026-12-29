@@ -20,7 +20,7 @@ Schemat (#lundaspelen-schema) visar också tre andra Högsbolag, bara med result
 
 ## Steg
 
-0. Vid varje synk: är någon match för lag 4 till 6 spelad men EJ INLAGD (`status`), läs lagsidan och kör `match LAG ID --sida home|away --resultat hemma-borta` utan FIL. Slutspel och slut som i steg 5 och 6. Schemat får samling (45 minuter före) på våra egna lags matcher av sig självt. Har en match flyttats i gruppspelet, ändra tid eller hall i CUP27/CUPX i index.html.
+0. Vid varje synk: är någon match för lag 4 till 6 spelad men EJ INLAGD (`status`), läs lagsidan och kör `match LAG ID --sida home|away --resultat hemma-borta` utan FIL. Slutspel och slut som i steg 5 och 6. Har en match flyttats i gruppspelet, ändra tid eller hall i CUP27/CUPX i index.html.
 
 1. `python3 tools/lundaspelen.py status`. Leta upp matcher som har börjat men är EJ INLAGD eller SAKNAR SPELARE. Finns inga, och inget slutspel ska läggas in (steg 5), är körningen klar.
 2. För varje sådan match, WebFetch (byt ID och KLOCKSLAG):

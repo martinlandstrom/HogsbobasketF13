@@ -100,7 +100,7 @@ function karInfo() {
   el.innerHTML = schLag().map((x) => {
     const m = nasta(x), h = m && hallen(m.hall);
     if (!m) return `<div class="schr f-${x.f}"><span class="t"></span><span class="mi"><span class="sl">${esc(x.namn)}</span><strong>${x.l.slut ? 'Färdigspelat' : 'Nästa match är inte klar än'}</strong>${x.l.slut ? `<small>${esc(x.l.slut)}</small>` : ''}</span></div>`;
-    return `<div class="schr f-${x.f}"><span class="t">${esc(m.t)}<small>${esc(kortDag(m))}</small></span><span class="mi"><span class="sl">${esc(x.namn)}</span><strong>${esc(m.mot)}</strong><small>${esc(m.hall)}${h ? ', ' + esc(h.adr) : ''}</small>${h && harAvst(h) ? `<small><b>${avst(h)}</b></small>` : ''}${livePill(m)}</span>${liveStall(m)}${x.f === 'eg' && !liveNu(m) ? schSam(m.t) : ''}<span class="kknapp">${h ? `<button type="button" data-khall="${esc(h.n)}">Visa på kartan</button>${vagLank(h)}` : 'Hallen finns inte på kartan.'}</span></div>`;
+    return `<div class="schr f-${x.f}"><span class="t">${esc(m.t)}<small>${esc(kortDag(m))}</small></span><span class="mi"><span class="sl">${esc(x.namn)}</span><strong>${esc(m.mot)}</strong><small>${esc(m.hall)}${h ? ', ' + esc(h.adr) : ''}</small>${h && harAvst(h) ? `<small><b>${avst(h)}</b></small>` : ''}${livePill(m)}</span>${liveStall(m)}<span class="kknapp">${h ? `<button type="button" data-khall="${esc(h.n)}">Visa på kartan</button>${vagLank(h)}` : 'Hallen finns inte på kartan.'}</span></div>`;
   }).join('');
 }
 let karHall = null, karAlla = false; // vald hall visas i en ruta i kartans kant, kartan flyttar sig inte
