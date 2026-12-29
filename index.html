@@ -1569,6 +1569,7 @@ function route() {
   const t = ALL[t0] ? t0 : (cup || la || ledCup || t0 === 'klubb') && M ? T : (SEASONS[0][4] || 'rod');
   ledAll = la;
   if (t !== T || !M) { T = t; renderTeam(); }
+  if (!M.some((m) => m.match_id === sel)) sel = last.match_id; // sel nollas vid säsongsbyte, även när laget är detsamma
   if (byt) {
     spF = SK().length > 1 ? 'bada' : SK()[0];
     if (la) ledAllBygg(); else { buildSeason(); $('#tklass').textContent = D.klass || 'Flickor U14'; }
