@@ -123,6 +123,7 @@ def synk(a):
             r = sidan.get(m['id'])
             if not r:
                 if 'slutspel' in m['steg']: print(f"SLUTSPEL lag {k}: slutspel {k} '{m['d']}|{m['t']}|{m['hall']}|{m['mot']}|{m['steg']}|{m['id']}'")
+                else: print(f"NY GRUPPMATCH lag {k}, lägg in i CUP27/CUPX: {m}")
             elif r[:3] != [m['d'], m['t'], m['hall']]: print(f"FLYTTAD lag {k} {m['id']}: {r[:3]} -> {m['d']} {m['t']} {m['hall']}")
             x = ma.get(m['id'])
             if not r or not x or not x['klar'] or not x['res']: continue
@@ -132,6 +133,8 @@ def synk(a):
                 with tempfile.NamedTemporaryFile('w', suffix='.txt', delete=False, encoding='utf-8') as f: f.write('\n'.join(x['rader']))
                 ok = kor(*bas, f.name, *fl)
             if not ok and not r[4]: kor(*bas, *fl)
+        for i, r in sidan.items():
+            if T.get('m') and not r[4] and i not in {m['id'] for m in T['m']}: print(f"BORTTAGEN lag {k}, ta bort ur CUP27/CUPX: {r}")
         if k <= 3 and T.get('tb'):
             kanda = [x.split('|')[0] for x in l['tb']]; rader = []
             for x in T['tb']:

@@ -28,7 +28,7 @@ Schemat (#lundaspelen-schema) visar också tre andra Högsbolag, bara med result
 |---|---|---|
 | 4 | GU13 lag 1, grupp 5 | https://lundaspelenbasketball.cupmanager.net/2027,sv,mobile/result/team/88053264?a=KLOCKSLAG |
 | 5 | GU13 lag 2, grupp 3 | https://lundaspelenbasketball.cupmanager.net/2027,sv,mobile/result/team/88053268?a=KLOCKSLAG |
-| 6 | BU14, grupp 6 | https://lundaspelenbasketball.cupmanager.net/2027,sv,mobile/result/team/88053260?a=KLOCKSLAG |
+| 6 | BU14, grupp 7 (bytte från grupp 6 före 1 jan) | https://lundaspelenbasketball.cupmanager.net/2027,sv,mobile/result/team/88053260?a=KLOCKSLAG |
 
 ## Steg
 
