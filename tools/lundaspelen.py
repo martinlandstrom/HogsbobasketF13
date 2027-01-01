@@ -8,6 +8,7 @@ match LAG ID --sida home|away --resultat H-B FIL   lägger in spelad match (resu
 tabell LAG 'lag|vinster|förluster|gjorda|insläppta|poäng' ...   grupptabellen i ordning
 slutspel LAG 'ÅÅÅÅ-MM-DD|TT:MM|hall|motståndare|B-slutspel, kvartsfinal|match-id'   lägger till eller ändrar slutspelsmatch
 slut LAG 'Trea i gruppen, semifinal i B-slutspelet'   när laget är färdigspelat
+synk                                           lägger in färdiga matcher och tabeller från grenen synk (hämtade av GitHub)
 kontroll                                       öppnar alla sidor i en webbläsare om playwright finns
 LAG = 1, 2 eller 3 (våra, GU14). 4 = GU13 lag 1, 5 = GU13 lag 2, 6 = BU14: bara resultat och slutspel, visas i schemat."""
 import json, re, sys, os, datetime, argparse
@@ -108,6 +109,35 @@ def status(a):
         print(f"\nLAG {k} {l['k']} {l['n']} {l['g']} (bara i schemat)" + (f" SLUT: {l['slut']}" if l.get('slut') else ''))
         for m in l['m']: r = rest(m); print('  ', r[0], r[1], r[6], r[5], 'mot', r[3], '=', r[4] or 'EJ INLAGD')
 
+def synk(a):
+    import subprocess, tempfile
+    def visa(f):
+        r = subprocess.run(['git', 'show', 'origin/synk:' + f], capture_output=True, text=True, cwd=os.path.dirname(P)); return json.loads(r.stdout) if r.returncode == 0 else {}
+    subprocess.run(['git', 'fetch', '-q', 'origin', 'synk'], cwd=os.path.dirname(P), check=True)
+    ma, ti = visa('matcher-2027.json'), visa('lundaspelen-2027.json')
+    def kor(*x): r = subprocess.run([sys.executable, os.path.abspath(__file__), *x], capture_output=True, text=True); print('  ', x[0], *x[1:3], '->', (r.stdout + r.stderr).strip()[-300:]); return r.returncode == 0
+    IDS = ['88053272', '88053276', '89853298', '88053264', '88053268', '88053260']
+    for k, l in enumerate(C + X, 1):
+        T = ti.get('lag', {}).get(IDS[k - 1], {}); sidan = {rest(m)[6]: rest(m) for m in l['m']}
+        for m in T.get('m', []):
+            r = sidan.get(m['id'])
+            if not r:
+                if 'slutspel' in m['steg']: print(f"SLUTSPEL lag {k}: slutspel {k} '{m['d']}|{m['t']}|{m['hall']}|{m['mot']}|{m['steg']}|{m['id']}'")
+            elif r[:3] != [m['d'], m['t'], m['hall']]: print(f"FLYTTAD lag {k} {m['id']}: {r[:3]} -> {m['d']} {m['t']} {m['hall']}")
+            x = ma.get(m['id'])
+            if not r or not x or not x['klar'] or not x['res']: continue
+            if r[4] and (k > 3 or m['id'] in EV): continue
+            bas = ['match', str(k), m['id']]; fl = ['--sida', x['sida'], '--resultat', x['res']]; ok = False
+            if k <= 3 and x['rader']:
+                with tempfile.NamedTemporaryFile('w', suffix='.txt', delete=False, encoding='utf-8') as f: f.write('\n'.join(x['rader']))
+                ok = kor(*bas, f.name, *fl)
+            if not ok and not r[4]: kor(*bas, *fl)
+        if k <= 3 and T.get('tb'):
+            kanda = [x.split('|')[0] for x in l['tb']]; rader = []
+            for x in T['tb']:
+                n, v = x.split('|', 1); rader.append((n if n in kanda else next((z for z in kanda if n.startswith(z + ' ')), n)) + '|' + v)
+            if any(x.split('|', 1)[1] != '0|0|0|0|0' for x in rader) and rader != l['tb']: kor('tabell', str(k), *rader)
+
 def kontroll(a):
     try: from playwright.sync_api import sync_playwright
     except ImportError: return print('playwright saknas, hoppar över')
@@ -139,7 +169,7 @@ ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDe
 def kmd(f, *arg):
     q = sb.add_parser(f.__name__); q.set_defaults(f=f)
     for x, kw in arg: q.add_argument(x, **kw)
-kmd(status); kmd(kontroll)
+kmd(status); kmd(kontroll); kmd(synk)
 kmd(match, ('lag', {}), ('id', {}), ('fil', {'nargs': '?'}), ('--sida', {'choices': ['home', 'away'], 'required': True}), ('--resultat', {'required': True}))
 kmd(tabell, ('lag', {}), ('rader', {'nargs': '+'})); kmd(slutspel, ('lag', {}), ('rad', {})); kmd(slut, ('lag', {}), ('text', {}))
 a = ap.parse_args(); a.f(a)

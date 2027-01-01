@@ -2,6 +2,18 @@
 
 Alla ändringar görs med `python3 tools/lundaspelen.py` (kör med `-h`). Skriptet kontrollerar siffrorna och vägrar spara om något inte går ihop. Ändra aldrig siffror för hand och gissa aldrig: det som inte går att läsa lämnas till nästa körning.
 
+## Gör så här (från 1 jan 2027)
+
+WebFetch mot cupen kräver Martins godkännande varje gång och ska inte användas. GitHub hämtar i stället, till grenen `synk`:
+
+1. `git pull --rebase origin main`, sedan `gh workflow run lundaspelen.yml -R martinlandstrom/HogsbobasketF13 --ref main`, vänta tills körningen är klar (cirka en minut, `gh run list -w lundaspelen.yml -L 1`).
+2. `python3 tools/lundaspelen.py synk` lägger in färdiga matcher med spelare och tabeller, och skriver ut slutspelsmatcher (färdigt kommando) och flyttade matcher. Är matchen inte klar: vänta 10 minuter och gör om från 1, högst tre gånger.
+3. `status`, sedan steg 5 till 7 nedan (slutspel, slut, publicera).
+
+Resten av filen beskriver den gamla vägen med WebFetch.
+
+## Gamla vägen
+
 Sajten nås bara med WebFetch, inte med curl. Lägg alltid till ett nytt värde sist i adressen (klockslaget, t.ex. 1055) så att svaret är färskt.
 
 | LAG | Lag | Lagsida (WebFetch) |
