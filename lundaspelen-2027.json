@@ -1,47 +1,56 @@
 {
- "andrad": "2026-12-25T11:35:11.111Z",
+ "andrad": "2027-01-01T15:14:18.166Z",
  "lag": {
   "88053260": {
    "m": [
     {
-     "id": "90007281",
+     "id": "90007309",
      "d": "2027-01-02",
-     "t": "10:15",
-     "hall": "Sparbanken Skåne Arena",
-     "mot": "Falcon Basketball 1",
-     "steg": "Grupp 6"
+     "t": "09:45",
+     "hall": "St Lars sportcenter",
+     "mot": "BK50 P13",
+     "steg": "Grupp 7"
     },
     {
-     "id": "90007284",
+     "id": "90700113",
      "d": "2027-01-02",
-     "t": "17:05",
-     "hall": "Sparbanken Skåne Arena",
-     "mot": "ÄLI Basket",
-     "steg": "Grupp 6"
+     "t": "15:00",
+     "hall": "St Lars sportcenter",
+     "mot": "Roskilde Basketball Klub Ravens",
+     "steg": "Grupp 7"
     },
     {
-     "id": "90007288",
+     "id": "90007302",
      "d": "2027-01-03",
-     "t": "10:50",
-     "hall": "Sparbanken Skåne Arena",
-     "mot": "Stevnsgade Basketball",
-     "steg": "Grupp 6"
+     "t": "10:35",
+     "hall": "St Lars sportcenter",
+     "mot": "SISU 1",
+     "steg": "Grupp 7"
     },
     {
-     "id": "90007291",
+     "id": "90007312",
      "d": "2027-01-03",
-     "t": "15:30",
-     "hall": "Sparbanken Skåne Arena",
-     "mot": "Reach The Top",
-     "steg": "Grupp 6"
+     "t": "16:35",
+     "hall": "St Lars sportcenter",
+     "mot": "Lobas",
+     "steg": "Grupp 7"
+    },
+    {
+     "id": "90007305",
+     "d": "2027-01-04",
+     "t": "08:50",
+     "hall": "ISLK",
+     "mot": "Svendborg Basketball Club",
+     "steg": "Grupp 7"
     }
    ],
    "tb": [
-    "ÄLI Basket|0|0|0|0|0",
-    "Reach The Top|0|0|0|0|0",
+    "SISU 1|0|0|0|0|0",
+    "BK50 P13|0|0|0|0|0",
+    "Lobas|0|0|0|0|0",
     "Högsbo Basket|0|0|0|0|0",
-    "Falcon Basketball 1|0|0|0|0|0",
-    "Stevnsgade Basketball|0|0|0|0|0"
+    "Roskilde Basketball Klub Ravens|0|0|0|0|0",
+    "Svendborg Basketball Club|0|0|0|0|0"
    ]
   },
   "88053264": {
