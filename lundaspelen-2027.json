@@ -1,5 +1,5 @@
 {
- "andrad": "2027-01-01T15:14:18.166Z",
+ "andrad": "2027-01-02T09:30:54.958Z",
  "lag": {
   "88053260": {
    "m": [
@@ -45,12 +45,12 @@
     }
    ],
    "tb": [
+    "Lobas|1|0|43|27|2",
+    "Högsbo Basket|1|0|23|21|2",
     "SISU 1|0|0|0|0|0",
-    "BK50 P13|0|0|0|0|0",
-    "Lobas|0|0|0|0|0",
-    "Högsbo Basket|0|0|0|0|0",
     "Roskilde Basketball Klub Ravens|0|0|0|0|0",
-    "Svendborg Basketball Club|0|0|0|0|0"
+    "BK50 P13|0|1|21|23|0",
+    "Svendborg Basketball Club|0|1|27|43|0"
    ]
   },
   "88053264": {
@@ -89,11 +89,11 @@
     }
    ],
    "tb": [
+    "Högsbo Basket 1|1|0|50|8|2",
     "Aabyhøj Basketball|0|0|0|0|0",
-    "Högsbo Basket 1|0|0|0|0|0",
     "Hillerød Basketball Klub Huskies U13|0|0|0|0|0",
     "BK Amager|0|0|0|0|0",
-    "BK50 F14|0|0|0|0|0"
+    "BK50 F14|0|1|8|50|0"
    ]
   },
   "88053268": {
@@ -103,7 +103,7 @@
      "d": "2027-01-02",
      "t": "12:10",
      "hall": "Bollhuset B",
-     "mot": "Falcon Basketball Gul 2014",
+     "mot": "Falcon Basketball 2014 Gul",
      "steg": "Grupp 3"
     },
     {
@@ -135,7 +135,7 @@
     "Malbas BBK Panthers 1|0|0|0|0|0",
     "Lobas|0|0|0|0|0",
     "Högsbo Basket 2|0|0|0|0|0",
-    "Falcon Basketball Gul 2014|0|0|0|0|0",
+    "Falcon Basketball 2014 Gul|0|0|0|0|0",
     "Stevnsgade Basketball|0|0|0|0|0"
    ]
   },
@@ -218,11 +218,11 @@
     }
    ],
    "tb": [
+    "BASS Berlin|1|0|48|17|2",
     "Malbas BBK 2 Malbas|0|0|0|0|0",
     "SISU|0|0|0|0|0",
-    "Högsbo Basket 2|0|0|0|0|0",
     "Bk Marbo|0|0|0|0|0",
-    "BASS Berlin|0|0|0|0|0"
+    "Högsbo Basket 2|0|1|17|48|0"
    ]
   },
   "89853298": {
@@ -261,11 +261,11 @@
     }
    ],
    "tb": [
+    "Team Hamburg|1|0|37|14|2",
     "Danderyd basket|0|0|0|0|0",
-    "Team Hamburg|0|0|0|0|0",
-    "Hørsholm 79ers P13Hvid|0|0|0|0|0",
     "IK Eos Lund F14|0|0|0|0|0",
-    "Högsbo Basket 3|0|0|0|0|0"
+    "Högsbo Basket 3|0|0|0|0|0",
+    "Hørsholm 79ers P13Hvid|0|1|14|37|0"
    ]
   }
  }

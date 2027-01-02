@@ -1,1 +1,65 @@
-{}
+{
+ "89670940": {
+  "id": "89670940",
+  "klar": true,
+  "sida": "home",
+  "hemma": "Högsbo Basket GU13 1",
+  "borta": "BK50 GU13 F14",
+  "res": "50-8",
+  "per": [],
+  "rader": [],
+  "lag": "GU13 lag 1"
+ },
+ "89938408": {
+  "id": "89938408",
+  "klar": false,
+  "sida": "away",
+  "hemma": "Rostock Seawolves GU14",
+  "borta": "Högsbo Basket GU14 1",
+  "res": "6-2",
+  "per": [],
+  "rader": [
+   "91184203;0;205432;MatchPlayerFoul;home;;;;4;;personal",
+   "91184226;0;233261;MatchPlayerFoul;home;;;;9;;personal"
+  ],
+  "lag": "GU14 lag 1"
+ },
+ "89938455": {
+  "id": "89938455",
+  "klar": true,
+  "sida": "away",
+  "hemma": "BASS Berlin GU14",
+  "borta": "Högsbo Basket GU14 2",
+  "res": "48-17",
+  "per": [],
+  "rader": [
+   "91180606;0;270954;MatchPlayerFoul;home;;;;9;;personal",
+   "91181070;0;578575;MatchPlayerFoul;away;;;;7;Una R.;personal",
+   "91181207;0;671953;MatchTimeout;away;;;;;;",
+   "91181441;0;805393;MatchPlayerFoul;home;;;;13;;personal",
+   "91181470;0;830826;MatchPlayerFoul;home;;;;13;;personal",
+   "91181559;0;899643;MatchPlayerFoul;home;;;;8;;personal",
+   "91181609;0;955525;MatchPlayerFoul;home;;;;12;;personal",
+   "91182250;1;1251643;MatchPlayerFoul;home;;;;6;;personal",
+   "91182271;1;1266588;MatchPlayerFoul;home;;;;6;;personal",
+   "91182534;1;1382022;MatchPlayerFoul;home;;;;5;;personal",
+   "91182842;1;1596619;MatchPlayerFoul;away;;;;63;Nemi L.;personal",
+   "91183098;1;1809318;MatchPlayerFoul;home;;;;13;;personal",
+   "91183259;1;1931539;MatchPlayerFoul;away;;;;15;Malak F.;personal",
+   "91183347;1;2008530;MatchPlayerFoul;away;;;;64;Greta N.;personal",
+   "91183425;1;2079996;MatchPlayerFoul;home;;;;7;;personal"
+  ],
+  "lag": "GU14 lag 2"
+ },
+ "90007309": {
+  "id": "90007309",
+  "klar": true,
+  "sida": "home",
+  "hemma": "Högsbo Basket BU14",
+  "borta": "BK50 BU14 P13",
+  "res": "23-21",
+  "per": [],
+  "rader": [],
+  "lag": "BU14"
+ }
+}
