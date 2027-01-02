@@ -1522,7 +1522,7 @@ async function tidTick() {
 }
 setInterval(() => { const t = new Date().getHours(); if (t >= 8 && t < 20 && Date.now() - tidSen > 18e5) tidTick(); }, 30000);
 document.addEventListener('visibilitychange', () => { if (Date.now() - tidSen > 6e4) tidTick(); });
-const tidPill = (m) => m.h != null ? '' : (m.t0 ? `<span class="lvp ny">Ny tid <s>${m.t0.d !== m.d ? esc(kortDag(m.t0)) + ' ' : ''}${esc(m.t0.t)}</s></span>` : '') + (m.hall0 ? `<span class="lvp ny">Ny hall <s>${esc(m.hall0)}</s></span>` : '') + (m.koll && !m.lv && liveKalla.nu() > liveStart(m) + 3e5 && liveKalla.nu() < liveStart(m) + 108e5 ? '<span class="lvp vt">Inte startad än enligt cupen</span>' : '');
+const tidPill = (m) => m.h != null ? '' : (m.t0 ? `<span class="lvp ny">Ny tid <s>${m.t0.d !== m.d ? esc(kortDag(m.t0)) + ' ' : ''}${esc(m.t0.t)}</s></span>` : '') + (m.hall0 ? `<span class="lvp ny">Ny hall <s>${esc(m.hall0)}</s></span>` : '') + (m.koll && !m.lv && liveKalla.nu() > liveStart(m) + 3e5 && liveKalla.nu() < liveStart(m) + 108e5 ? '<span class="lvp vt">Inte startad än enligt cupen</span>' : '') + (m.h == null && !m.lv && liveKalla.nu() > liveStart(m) - 864e5 && liveKalla.nu() < liveStart(m) + 3e5 && m.d === new Date(liveKalla.nu()).toLocaleDateString('sv-SE', {timeZone: 'Europe/Stockholm'}) ? `<span class="lvp vt">Visas live här från ${esc(m.t)}</span>` : '');
 // ---- Ruta på startsidan under cupen (patch_puff) ----
 const puffTid = () => liveKalla.nu() >= Date.parse('2027-01-01T00:00+01:00') && liveKalla.nu() < Date.parse('2027-01-06T00:00+01:00');
 const puffSida = () => !['cup', 'spelare'].includes(curView) && puffTid();
