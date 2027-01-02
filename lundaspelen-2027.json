@@ -1,5 +1,5 @@
 {
- "andrad": "2027-01-02T11:19:52.395Z",
+ "andrad": "2027-01-02T11:26:29.801Z",
  "lag": {
   "88053260": {
    "m": [
@@ -176,9 +176,9 @@
    ],
    "tb": [
     "Rostock Seawolves|1|0|37|11|2",
+    "Alvik Basketbollklubb|1|0|17|14|2",
     "Virum Vipers|0|0|0|0|0",
-    "BK50 F13|0|0|0|0|0",
-    "Alvik Basketbollklubb|0|0|0|0|0",
+    "BK50 F13|0|1|14|17|0",
     "Högsbo Basket 1|0|1|11|37|0"
    ]
   },
