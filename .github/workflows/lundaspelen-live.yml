@@ -1,0 +1,36 @@
+name: Lundaspelen live
+# Följer dagens matcher till grenen live, 2 till 5 januari 2027. Startar om sig själv efter 5,5 timmar om matcher återstår.
+on:
+  schedule:
+    - cron: '45 6 2-5 1 *'
+    - cron: '20 7 2-5 1 *'
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/lundaspelen-live.yml', 'tools/live_matcher.js', 'tools/synk_matcher.js']
+    branches: [main]
+permissions:
+  contents: write
+  actions: write
+concurrency:
+  group: lundaspelen-live
+  cancel-in-progress: true
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - name: Bara under cupen 2027
+        run: test "$(date +%Y%m%d)" -le 20270105
+      - uses: actions/checkout@v4
+      - name: Följ matcherna
+        id: f
+        run: |
+          git config user.name "Lundaspelen live"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git fetch origin live; then git worktree add --detach ../live FETCH_HEAD; else git worktree add --detach ../live; (cd ../live && git checkout -q --orphan live-ny && git rm -rfq . && git commit -q --allow-empty -m "Live"); fi
+          node tools/live_matcher.js "$PWD/../live"
+      - name: Starta om
+        if: steps.f.outputs.igen == '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run lundaspelen-live.yml --ref main -R "$GITHUB_REPOSITORY"

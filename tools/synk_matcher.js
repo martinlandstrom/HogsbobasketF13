@@ -4,20 +4,35 @@ const fs = require('fs'), {LAG} = require('../lib/lundaspelen-tider.js');
 const [F, T] = process.argv.slice(2), test = (process.env.TEST_IDS || '').split(/[ ,]+/).filter((x) => /^\d+$/.test(x));
 const kort = (n) => { const p = String(n).trim().split(/\s+/); return p.length > 1 ? `${p[0]} ${p[p.length - 1][0].toUpperCase()}.` : p[0]; };
 const rens = (x) => String(x ?? '').replace(/[;\r\n]/g, ' ').trim();
-async function hamta(id) {
-  const q = `Match({id:${id}}){away:{team:{}},home:{team:{}},result:{},feed:{events:[{}]}}`;
-  const r = await fetch('https://lundaspelenbasketball.cupmanager.net/rest/results_api/call?call=' + encodeURIComponent(q) + '&lang=sv&nc=' + Date.now(), {signal: AbortSignal.timeout(20000)});
+const B = 'https://lundaspelenbasketball.cupmanager.net';
+// Cupens livesida: varje händelse, även när målen är dolda i results_api.
+async function info(id) {
+  const r = await fetch(`${B}/parts/liveviewer_matchinfo/${id}?nc=${Date.now()}`, {signal: AbortSignal.timeout(15000)});
+  const j = await r.json().catch(() => null); if (!j || !j.events) throw new Error(`HTTP ${r.status} för ${id}`);
+  return j;
+}
+const foul = (e) => String(e.playerFoulType || e.leaderFoulType || 'personal').toLowerCase();
+function rader(j, sida) { // samma rader som tools/lundaspelen.py läser, motståndares namn tas bort
+  return j.events.filter((e) => /Goal|Foul|Timeout/i.test(e.class || '')).map((e) => {
+    const typ = /Timeout/i.test(e.class) ? 'MatchTimeout' : /Foul/i.test(e.class) ? 'MatchPlayerFoul' : 'MatchGoal', mal = typ === 'MatchGoal';
+    return [e.id, e.period || 0, e.time, typ, e.actor, mal ? e.value : '', mal ? e.homeScore : '', mal ? e.awayScore : '', e.shirtNr || '', e.actor === sida && e.playerName ? kort(e.playerName) : '', typ === 'MatchPlayerFoul' ? foul(e) : ''].map(rens).join(';'); });
+}
+async function vem(id) { // vilken sida Högsbo spelar på
+  const q = `Match({id:${id}}){away:{team:{}},home:{team:{}}}`;
+  const r = await fetch(B + '/rest/results_api/call?call=' + encodeURIComponent(q) + '&lang=sv&nc=' + Date.now(), {signal: AbortSignal.timeout(20000)});
   const j = await r.json().catch(() => null); if (!j || !j.responses) throw new Error(`HTTP ${r.status} för ${id}`);
   const E = Object.entries(j.responses).map(([k, v]) => [k, v && v.entity]).filter(([, e]) => e);
-  const namn = (s) => { const a = (E.find(([k]) => k.startsWith(`MatchActor({actor:"${s}"`) && k.includes(id)) || [])[1]; const t = a && E.find(([k]) => k === `Team({id:${a.id}})`); return {id: a ? a.id : null, n: t && t[1].name ? t[1].name.fullName || '' : ''}; };
-  const h = namn('home'), b = namn('away'), M = (E.find(([k]) => k === `Match({id:${id}})`) || [])[1] || {}, res = (E.find(([k]) => /result/i.test(k) && k.includes(id)) || [])[1] || {};
-  const sida = /Högsbo/.test(h.n) ? 'home' : /Högsbo/.test(b.n) ? 'away' : null;
-  const typer = {}; E.forEach(([k, e]) => { if (k.startsWith('MatchEvent(')) typer[e.__typename] = (typer[e.__typename] || 0) + 1; });
-  const rader = E.filter(([k, e]) => k.startsWith('MatchEvent(') && /MatchGoal|Foul|Timeout/.test(e.__typename)).map(([, e]) => e).sort((x, y) => x.id - y.id)
-    .map((e) => [e.id, e.period, e.relativeTime, e.__typename, e.side, e.value, e.homeScore, e.awayScore, e.playerNr, e.side === sida && e.playerName ? kort(e.playerName) : '', e.foulType].map(rens).join(';'));
-  return {id: String(id), klar: M.finished === true, sida, hemma: h.n, borta: b.n, res: res.homeGoals == null ? '' : `${res.homeGoals}-${res.awayGoals}`, typer, per: (res.periodScores || []).map((p) => `${p.homeGoals}-${p.awayGoals}`), rader};
+  const namn = (s) => { const a = (E.find(([k]) => k.startsWith(`MatchActor({actor:"${s}"`) && k.includes(id)) || [])[1], t = a && E.find(([k]) => k === `Team({id:${a.id}})`); return t && t[1].name ? t[1].name.fullName || '' : ''; };
+  const h = namn('home'), b = namn('away'); return {sida: /Högsbo/.test(h) ? 'home' : /Högsbo/.test(b) ? 'away' : null, hemma: h, borta: b};
 }
-(async () => {
+async function hamta(id) {
+  const [v, j] = await Promise.all([vem(id), info(id)]), klasser = {};
+  j.events.forEach((e) => { klasser[e.class + '/' + (e.period || 0)] = (klasser[e.class + '/' + (e.period || 0)] || 0) + 1; });
+  const start = !!(j.state && (j.state.live || j.state._finished));
+  return {id: String(id), klar: !!(j.state && j.state._finished), ...v, res: start ? `${j.home.score || 0}-${j.away.score || 0}` : '', klasser, rader: rader(j, v.sida)};
+}
+module.exports = {info, rader, vem};
+if (require.main === module) (async () => {
   if (test.length) { for (const id of test) console.log('TEST ' + JSON.stringify(await hamta(id))); return; }
   const lag = JSON.parse(fs.readFileSync(T, 'utf8')).lag, ut = fs.existsSync(F) ? JSON.parse(fs.readFileSync(F, 'utf8')) : {};
   const nu = new Intl.DateTimeFormat('sv-SE', {timeZone: 'Europe/Stockholm', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit'}).format(new Date());
