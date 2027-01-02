@@ -18,6 +18,12 @@ function lage(j, sida, eg) {
 }
 const x0 = (r) => +r[6] + +r[7];
 function spara(text) {
+  ut.s = ut.s || {}; fs.mkdirSync(DIR + '/s', {recursive: true});
+  for (const [id, v] of Object.entries(ut.m)) if (v.ev) { // en fil per ställning, de sex senaste ligger kvar
+    const st = `${v.h}-${v.o}`, L = (ut.s[id] = (ut.s[id] || []).filter((x) => x !== st).concat(st));
+    for (let n = 0; n < 8; n++) fs.writeFileSync(`${DIR}/s/${id}-${st}-${n}.json`, JSON.stringify({ev: v.ev, sp: v.sp, hel: v.hel}));
+    while (L.length > 6) { const b = L.shift(); for (let n = 0; n < 8; n++) fs.rmSync(`${DIR}/s/${id}-${b}-${n}.json`, {force: true}); }
+  }
   fs.writeFileSync(F, JSON.stringify(ut)); sh('git add -A'); sh(`git commit -q --amend --allow-empty -m "Live ${new Date().toISOString().slice(0, 19)}"`);
   for (let i = 0; i < 3; i++) { try { sh('git push -q -f origin HEAD:live'); console.log(text); return; } catch (e) { if (i === 2) console.error('push misslyckades'); } }
 }
