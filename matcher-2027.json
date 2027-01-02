@@ -6,6 +6,12 @@
   "hemma": "Högsbo Basket GU13 1",
   "borta": "BK50 GU13 F14",
   "res": "50-8",
+  "typer": {
+   "MatchStart": 3,
+   "MatchPlayerFoul": 5,
+   "MatchStop": 2,
+   "MatchTimeout": 1
+  },
   "per": [],
   "rader": [],
   "lag": "GU13 lag 1"
@@ -17,6 +23,11 @@
   "hemma": "Rostock Seawolves GU14",
   "borta": "Högsbo Basket GU14 1",
   "res": "6-2",
+  "typer": {
+   "MatchPlayerFoul": 2,
+   "MatchStart": 1,
+   "MatchComment": 1
+  },
   "per": [],
   "rader": [
    "91184203;0;205432;MatchPlayerFoul;home;;;;4;;personal",
@@ -31,23 +42,30 @@
   "hemma": "BASS Berlin GU14",
   "borta": "Högsbo Basket GU14 2",
   "res": "48-17",
+  "typer": {
+   "MatchTimeout": 1,
+   "MatchPlayerFoul": 14,
+   "MatchComment": 6,
+   "MatchStop": 2,
+   "MatchStart": 2
+  },
   "per": [],
   "rader": [
-   "91180606;0;270954;MatchPlayerFoul;home;;;;9;;personal",
-   "91181070;0;578575;MatchPlayerFoul;away;;;;7;Una R.;personal",
-   "91181207;0;671953;MatchTimeout;away;;;;;;",
-   "91181441;0;805393;MatchPlayerFoul;home;;;;13;;personal",
-   "91181470;0;830826;MatchPlayerFoul;home;;;;13;;personal",
-   "91181559;0;899643;MatchPlayerFoul;home;;;;8;;personal",
-   "91181609;0;955525;MatchPlayerFoul;home;;;;12;;personal",
-   "91182250;1;1251643;MatchPlayerFoul;home;;;;6;;personal",
-   "91182271;1;1266588;MatchPlayerFoul;home;;;;6;;personal",
-   "91182534;1;1382022;MatchPlayerFoul;home;;;;5;;personal",
-   "91182842;1;1596619;MatchPlayerFoul;away;;;;63;Nemi L.;personal",
-   "91183098;1;1809318;MatchPlayerFoul;home;;;;13;;personal",
-   "91183259;1;1931539;MatchPlayerFoul;away;;;;15;Malak F.;personal",
-   "91183347;1;2008530;MatchPlayerFoul;away;;;;64;Greta N.;personal",
-   "91183425;1;2079996;MatchPlayerFoul;home;;;;7;;personal"
+   "91180606;0;271234;MatchPlayerFoul;home;;;;9;;personal",
+   "91181070;0;578747;MatchPlayerFoul;away;;;;7;Una R.;personal",
+   "91181207;0;672289;MatchTimeout;away;;;;;;",
+   "91181441;0;805286;MatchPlayerFoul;home;;;;13;;personal",
+   "91181470;0;831490;MatchPlayerFoul;home;;;;13;;personal",
+   "91181559;0;899919;MatchPlayerFoul;home;;;;8;;personal",
+   "91181609;0;955745;MatchPlayerFoul;home;;;;12;;personal",
+   "91182250;1;1252370;MatchPlayerFoul;home;;;;6;;personal",
+   "91182271;1;1266121;MatchPlayerFoul;home;;;;6;;personal",
+   "91182534;1;1382226;MatchPlayerFoul;home;;;;5;;personal",
+   "91182842;1;1597294;MatchPlayerFoul;away;;;;63;Nemi L.;personal",
+   "91183098;1;1810040;MatchPlayerFoul;home;;;;13;;personal",
+   "91183259;1;1932231;MatchPlayerFoul;away;;;;15;Malak F.;personal",
+   "91183347;1;2009195;MatchPlayerFoul;away;;;;64;Greta N.;personal",
+   "91183425;1;2080982;MatchPlayerFoul;home;;;;7;;personal"
   ],
   "lag": "GU14 lag 2"
  },
@@ -58,6 +76,12 @@
   "hemma": "Högsbo Basket BU14",
   "borta": "BK50 BU14 P13",
   "res": "23-21",
+  "typer": {
+   "MatchTimeout": 3,
+   "MatchPlayerFoul": 12,
+   "MatchStart": 4,
+   "MatchStop": 4
+  },
   "per": [],
   "rader": [],
   "lag": "BU14"
