@@ -10,6 +10,10 @@ WebFetch mot cupen kräver Martins godkännande varje gång och ska inte använd
 2. `python3 tools/lundaspelen.py synk` lägger in färdiga matcher med spelare och tabeller, och skriver ut slutspelsmatcher (färdigt kommando) och flyttade matcher. Är matchen inte klar: vänta 10 minuter och gör om från 1, högst tre gånger.
 3. `status`, sedan steg 5 till 7 nedan (slutspel, slut, publicera).
 
+Spelarna kommer från cupens livesida (`/parts/liveviewer_matchinfo/{id}`), eftersom målen är dolda i results_api för klassen 2027.
+
+**Live:** arbetsflödet `lundaspelen-live.yml` följer dagens matcher var 20:e sekund till grenen `live`, och sidan läser därifrån. Kontrollera vid varje synk att det går: `gh run list -w lundaspelen-live.yml -L 1` ska vara in_progress under matchdagen, annars `gh workflow run lundaspelen-live.yml --ref main`. GitHubs egna scheman är ofta sena, lita inte på dem. En ändring i tools/live_matcher.js eller synk_matcher.js som pushas startar om det.
+
 Resten av filen beskriver den gamla vägen med WebFetch.
 
 ## Gamla vägen
