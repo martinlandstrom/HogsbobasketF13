@@ -221,6 +221,7 @@ th[aria-sort=descending] button::after{content:" ▾"}th[aria-sort=ascending] bu
       <div class="scroll"><table class="sticky" id="tht"><thead><tr><th class="l">Spelare</th><th data-k="nr" aria-sort="ascending"><button>Nr</button></th><th data-k="poang"><button>Poäng</button></th><th>1p</th><th>2p</th><th>3p</th><th data-k="fouls"><button>Fouls</button></th><th>F1</th><th>F2</th><th>F3</th><th>F4</th></tr></thead><tbody id="th"></tbody></table></div></div>
     <div class="card w"><h2 id="tmh">Motståndaren</h2><p class="note">Motståndarnas spelare visas med tröjnummer. Tryck på en spelare för att se poäng och fouls i diagrammet. Tryck på Spelare, Poäng eller Fouls för att sortera.</p>
       <div class="scroll"><table class="sticky" id="tmt"><thead><tr><th class="l" data-k="nr" aria-sort="ascending"><button>Spelare</button></th><th data-k="poang"><button>Poäng</button></th><th>1p</th><th>2p</th><th>3p</th><th data-k="fouls"><button>Fouls</button></th><th>F1</th><th>F2</th><th>F3</th><th>F4</th></tr></thead><tbody id="tm"></tbody></table></div></div>
+    <div class="card w" id="tls" hidden></div>
   </div>
 </section>
 <style>
@@ -957,6 +958,7 @@ function showMatch() {
   $('#th').innerHTML = luSort(pl.filter((r) => r.hogsbo), 'th').map((r) => `<tr data-pl="${m.match_id}|h|${esc(r.nr)}"><td class="l">${esc(r.namn)}${r.kapten ? '<span class="k">K</span>' : ''}</td><td>${esc(r.nr)}</td><td class="s">${r.poang}</td><td>${r.p1}</td><td>${r.p2}</td><td>${r.p3}</td><td>${r.fouls}</td>${fq(r)}</tr>`).join('');
   $('#tmh').textContent = m.motstandare_kort;
   $('#tm').innerHTML = luSort(pl.filter((r) => !r.hogsbo), 'tm').map((r) => `<tr data-pl="${m.match_id}|a|${esc(r.nr)}"><td class="l">${esc(r.namn)}${r.kapten ? '<span class="k">K</span>' : ''}</td><td class="s">${r.poang}</td><td>${r.p1}</td><td>${r.p2}</td><td>${r.p3}</td><td>${r.fouls}</td>${fq(r)}</tr>`).join('');
+  tlSerie(m);
   plRita();
 }
 
@@ -1220,14 +1222,15 @@ function cupMatch(c, l, m, li, mi) {
   const svl = (sd) => D.sv.filter((r) => r.s === sd).map((r, n) => [r, n]).sort(([a, x], [b, y]) => b.p - a.p || x - y).slice(0, 3).map(([r]) => `<div class="run ${sd === 'h' ? 'g' : 'b'}" style="cursor:default"><b>${r.p}</b><div>${per} ${r.q + 1}<small>${r.f.join('–')} till ${r.t.join('–')}</small></div></div>`).join('') || '<p class="note">Ingen ännu.</p>';
   const hr = (n, h, t, s) => `<tr><td class="l">${n}</td>${h.map((v) => `<td class="${s ? 's' : ''}">${v}</td>`).join('')}<td class="s">${t}</td></tr>`;
   return `<div class="grid">
-    <div class="card w"><span class="cupf ${arSlut(m) ? '' : 'g'}">${arSlut(m) ? 'Slutspel' : 'Gruppspel'}</span><div class="sb"><div><span class="t">Högsbo</span><span class="n h">${m.h}</span></div><span class="x">–</span><div><span class="t">${esc(m.mot)}</span><span class="n">${m.o}</span></div></div><p class="meta">${esc(m.steg)}${m.nu ? ` ${`<span class="lvp"><i></i>Live · ${m.lv.lage}</span>`}` : ''}</p>${l.x ? '' : `<p class="meta">${klLank(m.mot)}</p>`}${fakta}</div>
-    ${liveLista(m, l)}
+    <div class="card w"><span class="cupf ${arSlut(m) ? '' : 'g'}">${arSlut(m) ? 'Slutspel' : 'Gruppspel'}</span><div class="sb"><div><span class="t">Högsbo</span><span class="n h">${m.h}</span></div><span class="x">–</span><div><span class="t">${esc(m.mot)}</span><span class="n">${m.o}</span></div></div><p class="meta">${esc(m.steg)}${m.nu ? ` ${`<span class="lvp"><i></i>Live · ${m.lv.lage}</span>`}` : ''}</p>${l.x ? '' : `<p class="meta">${klLank(m.mot)}</p>`}${m.nu ? '' : fakta}</div>
+    ${m.nu ? liveLista(m, l) : ''}
     <div class="card" id="cupch">${cupKurva()}</div>
+    ${m.nu && fakta ? `<div class="card"><h2>Matchfakta</h2>${fakta}</div>` : ''}
     ${D.sv.length ? `<div class="card"><h2>Sviter i matchen</h2><p class="note">De största sviterna för båda lagen. Stora sviter (${BIG} poäng eller fler) är skuggade i poängförloppet.</p><p class="sbtxt">Stora sviter: Högsbo ${SH.length} st med totalt ${ps(SH)} poäng, ${esc(m.mot)} ${SA.length} st med totalt ${ps(SA)} poäng. Övrigt spel: ${sgn(ov)}.</p><div class="runs"><div><h3>Högsbo</h3>${svl('h')}</div><div><h3>${esc(m.mot)}</h3>${svl('a')}</div></div></div>` : ''}
     <div class="card"><h2>Per ${per.toLowerCase()}</h2><div class="scroll"><table class="sticky"><thead><tr><th class="l"></th>${D.H.map((_, q) => `<th>${per[0]}${q + 1}</th>`).join('')}<th>Tot</th></tr></thead><tbody>${hr('Högsbo poäng', D.H.map((x) => x[0]), m.h, 1)}${hr(esc(m.mot) + ' poäng', D.H.map((x) => x[1]), m.o)}${hr('Högsbo fouls', D.fk('h'), D.sum('h', 'f'))}${hr(esc(m.mot) + ' fouls', D.fk('a'), D.sum('a', 'f'))}</tbody></table></div><p class="note" style="margin-top:8px">Timeouts: Högsbo ${D.T.h}, ${esc(m.mot)} ${D.T.a}.</p></div>
     <div class="card"><h2>Poängtyper</h2><p class="note">Antal lyckade skott.</p><div class="leg"><span><i class="sw-h"></i>Högsbo</span><span><i class="sw-m"></i>${esc(m.mot)}</span></div><div class="st">${[['Straffkast (1p)', 1], ['Tvåpoängare', 2], ['Trepoängare', 3]].map(([t, k]) => `<div class="row"><span>${t}</span><div class="bars">${[['h', 'red'], ['a', 'opp']].map(([sd, f]) => `<div class="bar" style="width:${D.sum(sd, k) / mx * 100}%;background:var(--${f})">${D.sum(sd, k)}</div>`).join('')}</div></div>`).join('')}</div></div>
     <div class="card"><h2>Högsbos spelare</h2><p class="note">Spelare som gjort poäng eller fått en foul. Övriga i laget finns inte i matchloggen. F1 och F2 är fouls per ${per.toLowerCase()}. Tryck på en spelare för att se poäng och fouls i diagrammet, eller på Nr, Poäng eller Fouls för att sortera.${D.rows('h').some((r) => !l.sp[r.nr]) ? ' Namnet saknas för spelare som bara visas med nummer.' : ''}</p><div id="cuptb-h">${cupTab('h')}</div></div>
-    <div class="card"><h2>${esc(m.mot)}</h2><p class="note">Visas med tröjnummer.${saknas ? ' Målskyttarnas nummer är inte registrerade i den här matchen.' : ''}</p><div id="cuptb-a">${cupTab('a')}</div></div></div>
+    <div class="card"><h2>${esc(m.mot)}</h2><p class="note">Visas med tröjnummer.${saknas ? ' Målskyttarnas nummer är inte registrerade i den här matchen.' : ''}</p><div id="cuptb-a">${cupTab('a')}</div></div>${m.nu ? '' : liveLista(m, l)}</div>
     ${cupNav(c, l, li, mi)}`;
 }
 // Schema dag för dag: egna lag och övriga Högsbolag
@@ -1359,6 +1362,25 @@ async function liveTick() {
 setInterval(() => { if (Date.now() - liveSen >= LIVE_MS - 500) liveTick(); }, 1000);
 document.addEventListener('visibilitychange', () => { if (Date.now() - liveSen > 5000) liveTick(); });
 const tlOppen = new Set();
+const tlRad = (eg, k, nr, nm, mot, tid, h, o, x) => { // en händelse, i cup och serie
+  const mal = /[123]/.test(k), vem = nr === 'x' ? (eg ? 'Högsbo' : mot) : nm ? `${nm} (nr ${nr})` : `Nr ${nr}`;
+  const vad = k === 'T' ? 'tar timeout' : k === 'F' ? `får en ${{t: 'teknisk foul', u: 'osportslig foul'}[x] || 'foul'}` : `gör ${k} poäng`;
+  return `<li class="${eg ? 'eg' : 'mo'}${mal ? ' mal' : ''}"><span class="tlt">${tid}</span><i></i><span><b>${esc(vem)}</b> ${vad}${nr === 'x' ? '' : `<small>${eg ? 'Högsbo' : esc(mot)}</small>`}</span>${mal ? `<span class="tls">${eg ? `<b>${h}</b>–${o}` : `${h}–<b>${o}</b>`}</span>` : ''}</li>`;
+};
+const tlKort = (id, U, live) => { U.reverse(); const op = tlOppen.has(String(id)); return `<h2>${live ? 'Liverapport' : 'Matchrapport'}</h2><p class="note">Senaste händelsen överst. Högsbos poäng först.${live ? ' Uppdateras av sig själv.' : ''}</p><ol class="tl">${(op ? U : U.slice(0, 15)).join('')}</ol>${U.length > 15 ? `<button class="tlb" data-tl="${id}">${op ? 'Visa färre' : `Visa alla ${U.length} händelser`}</button>` : ''}`; };
+function tlSerie(m) { // matchrapport för en seriematch, Profixio har ingen matchklocka
+  const ev = PEV[m.match_id] || PEV[String(m.match_id).slice(0, -1)], el = $('#tls'); el.hidden = !ev; if (!ev) { el.innerHTML = ''; return; }
+  const hs = m.hemma_borta === 'Hemma' ? 'h' : 'a', TO = (D.timeouts || []).filter((t) => t.match_id === m.match_id).map((t) => ({...t})), N = new Map(D.spelare_match.filter((r) => r.match_id === m.match_id && r.hogsbo).map((r) => [String(r.nr), r.namn]));
+  const U = [], mk = (x) => U.push(`<li class="tlm"><span class="tlt"></span><i></i><span>${x}</span></li>`); let h = 0, o = 0, steg = 0;
+  const P = ev.split('|');
+  P.forEach((d, q) => {
+    const nm = q < 4 ? 'Kvart ' + (q + 1) : 'Förlängning', tm = () => { while (TO.length && TO[0].steg <= steg && TO[0].kvart <= Math.min(q + 1, 4)) { const t = TO.shift(); U.push(tlRad(!!t.hogsbo, 'T', 'x', '', m.motstandare_kort, '', h, o)); } };
+    mk(q ? nm + ' börjar' : 'Matchen börjar'); tm();
+    d.split(' ').filter(Boolean).forEach((e) => { const eg = e[0] === hs, k = e[1], nr = e.slice(2); if (k !== 'F') { if (eg) h += +k; else o += +k; steg++; } U.push(tlRad(eg, k, nr, eg && N.get(nr), m.motstandare_kort, '', h, o)); if (k !== 'F') tm(); });
+    mk(q === P.length - 1 ? `Matchen slut, ${h}–${o}` : `${nm} slut, ${h}–${o}`);
+  });
+  el.innerHTML = tlKort(m.match_id, U);
+}
 function liveLista(m, l) { // matchrapport, aktivitet för aktivitet med det senaste överst
   const P = CUPEV[m.id].split(' | '), TD = (CUPTID[m.id] || '').split(' | ').map((x) => { const [a = '', b = ''] = x.split('/'); return {t: a.split(' ').filter(Boolean), slut: b}; });
   const kl = (x) => x === undefined || x === '' ? '' : `${Math.floor(x / 60)}:${String(Math.round(x) % 60).padStart(2, '0')}`, U = []; let h = 0, o = 0;
@@ -1370,19 +1392,18 @@ function liveLista(m, l) { // matchrapport, aktivitet för aktivitet med det sen
     del(q ? '' : TD[0] && TD[0].t.length ? 0 : '', q ? `${per} ${q + 1} börjar` : 'Matchen börjar');
     d.split(' ').filter(Boolean).forEach((e, i) => {
       const eg = e[0] === 'h', k = e[1], nr = e.slice(2).replace(/[tu]$/, ''), nm = eg && nr !== 'x' && (l.sp[nr + '@' + m.id] || l.sp[nr] || truppNamn(l, nr));
-      const vem = nr === 'x' ? (eg ? 'Högsbo' : m.mot) : nm ? `${nm} (nr ${nr})` : `Nr ${nr}`, mal = /[123]/.test(k); if (mal) { if (eg) h += +k; else o += +k; }
-      const vad = k === 'T' ? 'tar timeout' : k === 'F' ? `får en ${{t: 'teknisk foul', u: 'osportslig foul'}[e.slice(-1)] || 'foul'}` : `gör ${k} poäng`;
-      U.push(`<li class="${eg ? 'eg' : 'mo'}${mal ? ' mal' : ''}"><span class="tlt">${kl(T.t[i])}</span><i></i><span><b>${esc(vem)}</b> ${vad}${nr === 'x' ? '' : `<small>${eg ? 'Högsbo' : esc(m.mot)}</small>`}</span>${mal ? `<span class="tls">${eg ? `<b>${h}</b>–${o}` : `${h}–<b>${o}</b>`}</span>` : ''}</li>`);
+      const mal = /[123]/.test(k); if (mal) { if (eg) h += +k; else o += +k; }
+      U.push(tlRad(eg, k, nr, nm, m.mot, kl(T.t[i]), h, o, e.slice(-1)));
     });
     if (q < q1 || paus) del(T.slut, `${N === 2 ? 'Paus' : per + ' ' + (q + 1) + ' slut'}, ${h}–${o}`); else if (!m.nu) del(T.slut, `Matchen slut, ${m.h}–${m.o}`);
   });
-  U.reverse(); const op = tlOppen.has(String(m.id)), vis = op ? U : U.slice(0, 15);
-  return `<div class="card w" id="tl"><h2>${m.nu ? 'Liverapport' : 'Matchrapport'}</h2><p class="note">Senaste händelsen överst. Högsbos poäng först.${m.nu ? ' Uppdateras av sig själv.' : ''}</p><ol class="tl">${vis.join('')}</ol>${U.length > 15 ? `<button class="tlb" data-tl="${m.id}">${op ? 'Visa färre' : `Visa alla ${U.length} händelser`}</button>` : ''}</div>`;
+  return `<div class="card w" id="tl">${tlKort(m.id, U, m.nu)}</div>`;
 }
 document.addEventListener('click', (e) => {
-  const b = e.target.closest('[data-tl]'); if (!b || !cupNu) return;
+  const b = e.target.closest('[data-tl]'); if (!b) return;
   const id = b.dataset.tl, op = tlOppen.has(id); if (op) tlOppen.delete(id); else tlOppen.add(id);
-  $('#tl').outerHTML = liveLista(cupNu.m, cupNu.l); if (op) $('#tl').scrollIntoView({block: 'start'});
+  if (curView === 'match') tlSerie(cur()); else if (cupNu) $('#tl').outerHTML = liveLista(cupNu.m, cupNu.l);
+  if (op) $(curView === 'match' ? '#tls' : '#tl').scrollIntoView({block: 'start'});
 });
 const cupNav = (c, l, li, mi) => { const nav = (i, t) => l.m[i] && l.m[i].url ? `<a href="${l.m[i].url}">${t}</a>` : '<span></span>'; return `<div class="cupnav">${nav(mi - 1, '← Förra matchen')}${nav(mi + 1, 'Nästa match →')}</div>${l.x ? '<a class="cupbk" href="#lundaspelen-schema">← Schema</a>' : `<a class="cupbk" href="#${c.cup}-${c.ar}-${li + 1}">← ${esc(l.n)} ${c.ar}</a>`}`; };
 function cupForh(c, l, m, li, mi) { // matchens sida före start, eller när matchloggen saknas
@@ -1748,6 +1769,18 @@ $('#sea').addEventListener('click', (e) => { const b = e.target.closest('button[
 $('#sel').addEventListener('change', (e) => go(e.target.value));
 document.addEventListener('click', (e) => { const t = e.target.closest('[data-m]'); if (t) go(t.dataset.m); });
 document.addEventListener('keydown', (e) => { const t = e.target.closest && e.target.closest('.run'); if (t && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); go(t.dataset.m); } });
+// En sida som legat öppen, till exempel appen på hemskärmen, byter själv till den nya versionen. Aldrig i Ledare, där lösenordet skulle försvinna.
+let verSen = Date.now();
+async function verKoll() {
+  if (!/^http/.test(location.protocol) || document.hidden || curView === 'spelare' || Date.now() - verSen < 60000) return;
+  verSen = Date.now();
+  try {
+    const r = await fetch(location.pathname, {method: 'HEAD', cache: 'no-cache'}), ny = Date.parse(r.headers.get('last-modified')), min = Date.parse(document.lastModified);
+    if (!r.ok || !(ny > min + 2000) || sessionStorage.getItem('ver') === String(ny) || curView === 'spelare' || fingret || Date.now() - rullat < 2000) return;
+    sessionStorage.setItem('ver', ny); location.reload();
+  } catch (e) {}
+}
+setInterval(verKoll, 60000); document.addEventListener('visibilitychange', verKoll); window.addEventListener('hashchange', verKoll);
 window.addEventListener('hashchange', () => { route(); window.scrollTo({top: 0}); });
 route();
 }
