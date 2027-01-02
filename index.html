@@ -1370,7 +1370,7 @@ const tlRad = (eg, k, nr, nm, mot, tid, h, o, x) => { // en händelse, i cup och
 const tlKort = (id, U, live) => { U.reverse(); const op = tlOppen.has(String(id)); return `<h2>${live ? 'Liverapport' : 'Matchrapport'}</h2><p class="note">Senaste händelsen överst. Högsbos poäng först.${live ? ' Uppdateras av sig själv.' : ''}</p><ol class="tl">${(op ? U : U.slice(0, 15)).join('')}</ol>${U.length > 15 ? `<button class="tlb" data-tl="${id}">${op ? 'Visa färre' : `Visa alla ${U.length} händelser`}</button>` : ''}`; };
 function tlSerie(m) { // matchrapport för en seriematch, Profixio har ingen matchklocka
   const ev = PEV[m.match_id] || PEV[String(m.match_id).slice(0, -1)], el = $('#tls'); el.hidden = !ev; if (!ev) { el.innerHTML = ''; return; }
-  const hs = m.hemma_borta === 'Hemma' ? 'h' : 'a', TO = (D.timeouts || []).filter((t) => t.match_id === m.match_id).map((t) => ({...t})), N = new Map(D.spelare_match.filter((r) => r.match_id === m.match_id && r.hogsbo).map((r) => [String(r.nr), r.namn]));
+  const hs = m.hemma_borta === 'Hemma' ? 'h' : 'a', TO = (D.timeouts || []).filter((t) => t.match_id === m.match_id).sort((x, y) => x.steg - y.steg || x.kvart - y.kvart), N = new Map(D.spelare_match.filter((r) => r.match_id === m.match_id && r.hogsbo).map((r) => [String(r.nr), r.namn]));
   const U = [], mk = (x) => U.push(`<li class="tlm"><span class="tlt"></span><i></i><span>${x}</span></li>`); let h = 0, o = 0, steg = 0;
   const P = ev.split('|');
   P.forEach((d, q) => {
