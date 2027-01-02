@@ -1,5 +1,5 @@
 {
- "andrad": "2027-01-02T14:55:49.495Z",
+ "andrad": "2027-01-02T15:06:18.507Z",
  "lag": {
   "88053260": {
    "m": [
@@ -45,10 +45,10 @@
     }
    ],
    "tb": [
+    "Roskilde Basketball Klub Ravens|1|0|46|24|2",
+    "Högsbo Basket|1|1|47|67|2",
     "Lobas|1|0|43|27|2",
-    "Högsbo Basket|1|0|23|21|2",
     "SISU 1|0|0|0|0|0",
-    "Roskilde Basketball Klub Ravens|0|0|0|0|0",
     "BK50 P13|0|1|21|23|0",
     "Svendborg Basketball Club|0|1|27|43|0"
    ]
@@ -176,10 +176,10 @@
    ],
    "tb": [
     "Rostock Seawolves|1|0|37|11|2",
+    "Virum Vipers|1|0|27|24|2",
     "Alvik Basketbollklubb|1|0|17|14|2",
-    "Virum Vipers|0|0|0|0|0",
     "BK50 F13|0|1|14|17|0",
-    "Högsbo Basket 1|0|1|11|37|0"
+    "Högsbo Basket 1|0|2|35|64|0"
    ]
   },
   "88053276": {
