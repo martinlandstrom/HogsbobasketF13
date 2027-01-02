@@ -12,7 +12,7 @@ WebFetch mot cupen kräver Martins godkännande varje gång och ska inte använd
 
 Spelarna kommer från cupens livesida (`/parts/liveviewer_matchinfo/{id}`), eftersom målen är dolda i results_api för klassen 2027.
 
-**Live:** arbetsflödet `lundaspelen-live.yml` följer dagens matcher var 20:e sekund till grenen `live`, och sidan läser därifrån. Kontrollera vid varje synk att det går: `gh run list -w lundaspelen-live.yml -L 1` ska vara in_progress under matchdagen, annars `gh workflow run lundaspelen-live.yml --ref main`. GitHubs egna scheman är ofta sena, lita inte på dem. En ändring i tools/live_matcher.js eller synk_matcher.js som pushas startar om det.
+**Live:** arbetsflödet `lundaspelen-live.yml` följer dagens matcher var 10:e sekund till grenen `live` (en fil per läge: ställning och antal fouls, timeouts, start och stopp), och sidan läser därifrån. Kontrollera vid varje synk att det går: `gh run list -w lundaspelen-live.yml -L 1` ska vara in_progress under matchdagen, annars `gh workflow run lundaspelen-live.yml --ref main`. GitHubs egna scheman är ofta sena, lita inte på dem. En ändring i tools/live_matcher.js eller synk_matcher.js som pushas startar om det.
 
 Resten av filen beskriver den gamla vägen med WebFetch.
 
@@ -36,7 +36,7 @@ Schemat (#lundaspelen-schema) visar också tre andra Högsbolag, bara med result
 
 ## Steg
 
-0. Vid varje synk: är någon match för lag 4 till 6 spelad men EJ INLAGD (`status`), läs lagsidan och kör `match LAG ID --sida home|away --resultat hemma-borta` utan FIL. Slutspel och slut som i steg 5 och 6. Har en match flyttats i gruppspelet, ändra tid eller hall i CUP27/CUPX i index.html.
+0. Vid varje synk: är någon match för lag 4 till 6 spelad men EJ INLAGD (`status`), läs lagsidan och kör `match LAG ID --sida home|away --resultat hemma-borta` (eller `synk`, som även tar loggen). Slutspel och slut som i steg 5 och 6. Har en match flyttats i gruppspelet, ändra tid eller hall i CUP27/CUPX i index.html.
 
 1. `python3 tools/lundaspelen.py status`. Leta upp matcher som har börjat men är EJ INLAGD eller SAKNAR SPELARE. Finns inga, och inget slutspel ska läggas in (steg 5), är körningen klar.
 2. För varje sådan match, WebFetch (byt ID och KLOCKSLAG):

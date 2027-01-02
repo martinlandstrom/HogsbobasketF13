@@ -21,7 +21,7 @@ function lage(j, sida, eg) {
 const x0 = (r) => +r[6] + +r[7];
 function spara(text) {
   ut.s = ut.s || {}; fs.mkdirSync(DIR + '/s', {recursive: true});
-  for (const [id, v] of Object.entries(ut.m)) if (v.ev) { // en fil per ställning, de sex senaste ligger kvar
+  for (const [id, v] of Object.entries(ut.m)) if (v.ev && v.n !== undefined) { // en fil per ställning, de sex senaste ligger kvar
     const st = `${v.h}-${v.o}-${v.n}`, L = (ut.s[id] = (ut.s[id] || []).filter((x) => x !== st).concat(st));
     for (let n = 0; n < 8; n++) fs.writeFileSync(`${DIR}/s/${id}-${st}-${n}.json`, JSON.stringify({ev: v.ev, tid: v.tid, sp: v.sp, hel: v.hel}));
     while (L.length > 6) { const b = L.shift(); for (let n = 0; n < 8; n++) fs.rmSync(`${DIR}/s/${id}-${b}-${n}.json`, {force: true}); }
