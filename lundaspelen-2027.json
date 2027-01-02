@@ -1,5 +1,5 @@
 {
- "andrad": "2027-01-02T11:26:29.801Z",
+ "andrad": "2027-01-02T12:56:12.885Z",
  "lag": {
   "88053260": {
    "m": [
@@ -133,9 +133,9 @@
    ],
    "tb": [
     "Stevnsgade Basketball|1|0|35|11|2",
+    "Falcon Basketball 2014 Gul|1|0|35|23|2",
     "Lobas|0|0|0|0|0",
-    "Högsbo Basket 2|0|0|0|0|0",
-    "Falcon Basketball 2014 Gul|0|0|0|0|0",
+    "Högsbo Basket 2|0|1|23|35|0",
     "Malbas BBK Panthers 1|0|1|11|35|0"
    ]
   },
@@ -261,11 +261,11 @@
     }
    ],
    "tb": [
-    "Team Hamburg|1|0|37|14|2",
-    "Danderyd basket|0|0|0|0|0",
+    "Team Hamburg|2|0|84|18|4",
+    "Danderyd basket|1|0|35|16|2",
     "IK Eos Lund F14|0|0|0|0|0",
-    "Högsbo Basket 3|0|0|0|0|0",
-    "Hørsholm 79ers P13Hvid|0|1|14|37|0"
+    "Hørsholm 79ers P13Hvid|0|2|30|72|0",
+    "Högsbo Basket 3|0|1|4|47|0"
    ]
   }
  }
