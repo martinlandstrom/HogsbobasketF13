@@ -17,11 +17,11 @@ s = open(P, encoding='utf-8').read()
 def rad(namn):
     i = s.index(f'const {namn} = ') + len(f'const {namn} = '); return i, s.index(';\n', i)
 def las(namn): a, b = rad(namn); return json.loads(s[a:b])
-C, EV, X = las('CUP27'), las('CUPEV'), las('CUPX')
+C, EV, X, TID = las('CUP27'), las('CUPEV'), las('CUPX'), las('CUPTID')
 def stopp(t): sys.exit('STOPP, inget sparat: ' + t)
 def spara():
     global s
-    for n, d in (('CUP27', C), ('CUPEV', EV), ('CUPX', X)):
+    for n, d in (('CUP27', C), ('CUPEV', EV), ('CUPX', X), ('CUPTID', TID)):
         a, b = rad(n); s = s[:a] + json.dumps(d, ensure_ascii=False, separators=(',', ':')) + s[b:]
     nu = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=1)))
     s2, k = re.subn(r'(Källa: Lundaspelens spelschema och resultat\. Uppdaterad )[^<]*', lambda m: m[1] + f"{nu.day} {'jan feb mar apr maj jun jul aug sep okt nov dec'.split()[nu.month-1]} {nu.year} kl. {nu:%H.%M}.", s)
@@ -37,7 +37,6 @@ def kort(full):
     return t[0] if len(t) == 1 else f'{p[0]} {p[-1][0].upper()}.' if len(p) > 1 else full
 
 def match(a):
-    if int(a.lag) > 3 and a.fil: stopp('lag 4 till 6 visas bara med resultat, kör utan FIL')
     l = lag(a.lag); i = next((k for k, m in enumerate(l['m']) if rest(m)[6] == a.id), None)
     if i is None: stopp(f'match {a.id} finns inte hos {l["n"]}')
     hb = [int(x) for x in a.resultat.split('-')]; H = hb if a.sida == 'home' else hb[::-1]
@@ -62,18 +61,18 @@ def match(a):
         if st != hb: stopp(f'loggen slutar på {st}, resultatet är {hb}')
         if any(g[0] > 1 for g in L): 
             print('OBS förlängning, räknas in i halvlek 2'); L = [(min(x[0], 1),) + x[1:] for x in L]
-        delar = []
+        delar, tider, slut = [], [], (getattr(a, 'stopp', None) or '/').split('/')
         for q in (0, 1):
             res = sorted((x for x in L if x[0] == q and x[2] is not None), key=lambda x: x[2])
             for f in (x for x in sorted(L, key=lambda x: x[1]) if x[0] == q and x[2] is None):
                 k = next((j for j, e in enumerate(res) if e[1] > f[1]), len(res)); res.insert(k, f)
-            delar.append(' '.join(x[3] for x in res))
-        EV[a.id] = ' | '.join(delar)
+            delar.append(' '.join(x[3] for x in res)); tider.append(' '.join(str(round(x[1] / 1000)) for x in res) + '/' + slut[q])
+        EV[a.id] = ' | '.join(delar); TID[a.id] = ' | '.join(tider)
         for nr, nm in namn.items():
             if l['sp'].get(nr, nm) != nm: l['sp'][f'{nr}@{a.id}'] = nm; print('OBS nummer', nr, 'har haft olika spelare:', l['sp'][nr], nm)
             else: l['sp'][nr] = nm
         print('spelare:', namn)
-    else: EV.pop(a.id, None)
+    else: EV.pop(a.id, None); TID.pop(a.id, None)
     l['m'][i] = '|'.join(r); spara()
 
 def tabell(a):
@@ -127,11 +126,11 @@ def synk(a):
             elif r[:3] != [m['d'], m['t'], m['hall']]: print(f"FLYTTAD lag {k} {m['id']}: {r[:3]} -> {m['d']} {m['t']} {m['hall']}")
             x = ma.get(m['id'])
             if not r or not x or not x['klar'] or not x['res']: continue
-            if r[4] and (k > 3 or m['id'] in EV): continue
+            if r[4] and m['id'] in EV and m['id'] in TID: continue
             bas = ['match', str(k), m['id']]; fl = ['--sida', x['sida'], '--resultat', x['res']]; ok = False
-            if k <= 3 and x['rader']:
+            if x['rader']:
                 with tempfile.NamedTemporaryFile('w', suffix='.txt', delete=False, encoding='utf-8') as f: f.write('\n'.join(x['rader']))
-                ok = kor(*bas, f.name, *fl)
+                ok = kor(*bas, f.name, *fl, '--stopp', '/'.join(str(z) for z in x.get('stopp', ['', ''])))
             if not ok and not r[4]: kor(*bas, *fl)
         for i, r in sidan.items():
             if T.get('m') and not r[4] and i not in {m['id'] for m in T['m']}: print(f"BORTTAGEN lag {k}, ta bort ur CUP27/CUPX: {r}")
@@ -149,14 +148,16 @@ def kontroll(a):
         except Exception: b = p.chromium.launch(executable_path='/usr/bin/google-chrome')
         g = b.new_page(viewport={'width': 390, 'height': 844}); er = []; g.on('pageerror', lambda e: er.append(str(e)))
         g.goto('file://' + os.path.abspath(P) + '#lundaspelen-2027', wait_until='domcontentloaded')
-        for k, l in enumerate(C, 1):
-            for u in [f'2027-{k}'] + [f'2027-{k}-{j}' for j, m in enumerate(l['m'], 1) if rest(m)[6] in EV]:
+        for k, l in enumerate(C + X, 1):
+            for u in ([f'2027-{k}'] if k <= 3 else []) + [f'2027-{k}-{rest(m)[6]}' for m in l['m']]:
                 g.evaluate(f"location.hash='lundaspelen-{u}'"); g.wait_for_timeout(150)
                 if len(g.inner_text('#cupt')) < 100 or g.evaluate('document.documentElement.scrollWidth') > 390: er.append('fel på ' + u)
+                if u.count('-') == 2 and (g.evaluate('location.hash') != '#lundaspelen-' + u or g.locator('.cupnav').count() != 1 or (rest(next(m for m in l['m'] if rest(m)[6] == u.split('-')[2]))[6] in EV and not g.locator('#tl li').count())): er.append('matchsidan saknas: ' + u)
         g.evaluate("location.hash='lundaspelen-schema'"); g.wait_for_timeout(200)
         for v in g.evaluate("[...document.querySelectorAll('[data-sch]')].map(b=>b.dataset.sch)"):
             g.click(f'[data-sch="{v}"]')
             if g.locator('.schd').count() != 4 or g.locator('.schr').count() < 4 or g.evaluate('document.documentElement.scrollWidth') > 390: er.append('fel i schemat, val ' + v)
+            if g.locator('div.schr:not(.mo)').count(): er.append('matcher utan länk i schemat, val ' + v)
         for d in ('2027-01-02', '2027-01-03', '2027-01-04', '2027-01-05'):
             g.click(f'[data-schd="{d}"]')
             if g.locator('.schd').count() != 1: er.append('fel i schemat, dag ' + d)
@@ -173,6 +174,6 @@ def kmd(f, *arg):
     q = sb.add_parser(f.__name__); q.set_defaults(f=f)
     for x, kw in arg: q.add_argument(x, **kw)
 kmd(status); kmd(kontroll); kmd(synk)
-kmd(match, ('lag', {}), ('id', {}), ('fil', {'nargs': '?'}), ('--sida', {'choices': ['home', 'away'], 'required': True}), ('--resultat', {'required': True}))
+kmd(match, ('lag', {}), ('id', {}), ('fil', {'nargs': '?'}), ('--sida', {'choices': ['home', 'away'], 'required': True}), ('--resultat', {'required': True}), ('--stopp', {}))
 kmd(tabell, ('lag', {}), ('rader', {'nargs': '+'})); kmd(slutspel, ('lag', {}), ('rad', {})); kmd(slut, ('lag', {}), ('text', {}))
 a = ap.parse_args(); a.f(a)

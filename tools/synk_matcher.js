@@ -29,7 +29,7 @@ async function hamta(id) {
   const [v, j] = await Promise.all([vem(id), info(id)]), klasser = {};
   j.events.forEach((e) => { klasser[e.class + '/' + (e.period || 0)] = (klasser[e.class + '/' + (e.period || 0)] || 0) + 1; });
   const start = !!(j.state && (j.state.live || j.state._finished));
-  return {id: String(id), klar: !!(j.state && j.state._finished), ...v, res: start ? `${j.home.score || 0}-${j.away.score || 0}` : '', klasser, rader: rader(j, v.sida)};
+  return {id: String(id), klar: !!(j.state && j.state._finished), ...v, res: start ? `${j.home.score || 0}-${j.away.score || 0}` : '', klasser, stopp: [0, 1].map((p) => { const e = j.events.filter((x) => x.class === 'Stop' && Math.min(x.period || 0, 1) === p).pop(); return e ? Math.round(e.time / 1000) : ''; }), rader: rader(j, v.sida)};
 }
 module.exports = {info, rader, vem};
 if (require.main === module) (async () => {
@@ -38,7 +38,7 @@ if (require.main === module) (async () => {
   const nu = new Intl.DateTimeFormat('sv-SE', {timeZone: 'Europe/Stockholm', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit'}).format(new Date());
   let fel = 0;
   for (const [lid, l] of Object.entries(lag)) for (const m of l.m.filter((x) => `${x.d} ${x.t}` <= nu)) {
-    try { const r = await hamta(m.id); if (!r.sida) continue; r.lag = Object.keys(LAG).includes(lid) ? LAG[lid] : lid; if (!/^GU14/.test(r.lag)) r.rader = []; ut[m.id] = r; console.log(r.lag, m.id, r.klar ? 'klar' : 'pågår', r.res, r.rader.length); }
+    try { const r = await hamta(m.id); if (!r.sida) continue; r.lag = Object.keys(LAG).includes(lid) ? LAG[lid] : lid; if (!/^GU14/.test(r.lag)) r.rader = r.rader.map((x) => { const f = x.split(';'); f[9] = ''; return f.join(';'); }); /* namn bara för våra egna lag */ ut[m.id] = r; console.log(r.lag, m.id, r.klar ? 'klar' : 'pågår', r.res, r.rader.length); }
     catch (e) { fel++; console.error('fel:', e.message); }
   }
   fs.writeFileSync(F, JSON.stringify(ut, null, 1)); if (fel) process.exit(1);
