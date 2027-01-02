@@ -31,9 +31,16 @@ async function hamta(id) {
   const start = !!(j.state && (j.state.live || j.state._finished));
   return {id: String(id), klar: !!(j.state && j.state._finished), ...v, res: start ? `${j.home.score || 0}-${j.away.score || 0}` : '', klasser, stopp: [0, 1].map((p) => { const e = j.events.filter((x) => x.class === 'Stop' && Math.min(x.period || 0, 1) === p).pop(); return e ? Math.round(e.time / 1000) : ''; }), rader: rader(j, v.sida)};
 }
+// Samma nyckel räknad ur båda källorna (webbläsaren använder results_api, grenen live använder livesidan)
+async function nyckel(id) {
+  const q = `Match({id:${id}}){away:{},home:{},result:{},feed:{events:[{}]}}`;
+  const [j, r] = await Promise.all([info(id), fetch(B + '/rest/results_api/call?call=' + encodeURIComponent(q) + '&lang=sv&nc=' + Date.now()).then((x) => x.json())]);
+  const E = Object.values(r.responses || {}).map((x) => x && x.entity).filter(Boolean), R = E.find((e) => e.__typename === 'MatchResult') || {};
+  return `livesidan ${j.home.score || 0}-${j.away.score || 0}-${j.events.filter((e) => /^(Start|Stop)$|Foul|Timeout/.test(e.class || '')).length} results_api ${R.homeGoals || 0}-${R.awayGoals || 0}-${E.filter((e) => /^Match(Start|Stop)$|^Match.*(Foul|Timeout)/.test(e.__typename || '')).length}`;
+}
 module.exports = {info, rader, vem};
 if (require.main === module) (async () => {
-  if (test.length) { for (const id of test) console.log('TEST ' + JSON.stringify(await hamta(id))); return; }
+  if (test.length) { for (const id of test) { console.log('TEST ' + JSON.stringify(await hamta(id))); console.log('NYCKEL ' + id + ' ' + await nyckel(id)); }; return; }
   const lag = JSON.parse(fs.readFileSync(T, 'utf8')).lag, ut = fs.existsSync(F) ? JSON.parse(fs.readFileSync(F, 'utf8')) : {};
   const nu = new Intl.DateTimeFormat('sv-SE', {timeZone: 'Europe/Stockholm', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit'}).format(new Date());
   let fel = 0;
