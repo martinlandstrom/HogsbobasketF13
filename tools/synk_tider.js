@@ -1,13 +1,14 @@
 // tillfällig undersökning, bara på grenen prov-cupdata. Skriver struktur, aldrig namn.
-const NAMN = /name|comment|text|title|description|url|href|photo|image/i;
-const mask = (v, k) => typeof v === 'string' ? (NAMN.test(k) && k !== '__typename' ? '<' + v.replace(/\p{Lu}\p{L}*/gu, 'X').slice(0, 80) + '>' : v.slice(0, 60)) : Array.isArray(v) ? [v.length, ...v.slice(0, 2).map((x) => mask(x, k))] : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([a, b]) => [a, mask(b, a)])) : v;
-const call = async (q) => { const r = await fetch('https://lundaspelenbasketball.cupmanager.net/rest/results_api/call?call=' + encodeURIComponent(q) + '&lang=sv&nc=' + Date.now()); const j = await r.json().catch(() => ({})); return [r.status, j]; };
+const B = 'https://lundaspelenbasketball.cupmanager.net', vila = (s) => new Promise((r) => setTimeout(r, s * 1000));
+const mask = (v, k = '') => typeof v === 'string' ? (/name|comment|description/i.test(k) && k !== '__typename' ? '<x>' : v.slice(0, 70)) : Array.isArray(v) ? [v.length, ...v.slice(0, 3).map((x) => mask(x, k))] : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([a, b]) => [a, mask(b, a)])) : v;
+const call = async (q) => { const r = await fetch(B + '/rest/results_api/call?call=' + encodeURIComponent(q) + '&lang=sv&nc=' + Date.now() + Math.random()); return [r.status, await r.json().catch(() => ({}))]; };
+const lagst = async (id) => { const [, j] = await call(`Team({id:${id}}){statistics:{}}`); const s = ((j.responses || {})[`Team({id:${id}})$statistics`] || {}).entity || {}; return {g: s.goals, l: s.lost, p1: s.onePointers, p2: s.twoPointers, p3: s.threePointers, f: s.fouls_personal, sp: (s.players || []).filter((p) => p.goals || p.fouls_personal).map((p) => `${p.shirtNr}:${p.goals}(${p.onePointers}/${p.twoPointers}/${p.threePointers})`).sort().join(' ')}; };
 (async () => {
-  for (const q of ['Match({id:89938455}){away:{team:{}},home:{team:{}},result:{},feed:{events:[{}]},statistics:{}}', 'Match({id:74530433}){result:{},feed:{events:[{}]}}', 'Team({id:88053276}){statistics:{}}', 'Team({id:72458871}){statistics:{}}']) {
-    const [st, j] = await call(q); console.log('\nFRÅGA', q, st, j.responses ? '' : JSON.stringify(mask(j, 'x')).slice(0, 600));
-    const ev = {};
-    for (const [k, v] of Object.entries(j.responses || {})) { const e = v && v.entity; const t = (e && e.__typename) || k.replace(/\d+/g, '#'); ev[t] = (ev[t] || 0) + 1; if (ev[t] <= (/Comment|Start|Stop/.test(t) ? 8 : 2)) console.log('RAD', k.replace(/"[^"]*[A-ZÅÄÖ][^"]*"/g, '"X"'), JSON.stringify(mask(e, 'x')).slice(0, 900)); }
-    console.log('ANTAL', JSON.stringify(ev));
-  }
+  for (const q of ['Match({id:89938455}){feed:{statistics:{}}}', 'Match({id:74530433}){feed:{statistics:{}}}', 'Match({id:89938455}){statistics:{}}']) { const [st, j] = await call(q); console.log('FRÅGA', q, st); for (const [k, v] of Object.entries(j.responses || {})) if (/stat/i.test(k)) console.log('RAD', k, JSON.stringify(mask(v)).slice(0, 2500)); }
+  for (const id of [88053276, 88540368, 88053272]) console.log('LAG', id, JSON.stringify(await lagst(id)));
+  const [, t] = await call('Team({id:88053276}){statistics:{}}'); console.log('SPELARE', JSON.stringify(mask((Object.values(t.responses).find((x) => x.entity && x.entity.players) || {entity: {players: []}}).entity.players.slice(1, 2))));
+  const h = await (await fetch(B + '/2027,sv/result/match/89938455')).text(), src = [...new Set([...h.matchAll(/(?:src|href)="([^"]+\.js[^"]*)"/g)].map((m) => new URL(m[1], B).href))]; console.log('SKRIPT', src.length, src.join(' ').slice(0, 600));
+  for (const u of src.slice(0, 15)) { const js = await (await fetch(u)).text().catch(() => ''); for (const m of [...js.matchAll(/hideGoalResults/g)].slice(0, 8)) console.log('KOD', u.slice(-30), js.slice(Math.max(0, m.index - 200), m.index + 250).replace(/\s+/g, ' ')); }
+  let f = ''; for (let i = 0; i < 14; i++) { const [, j] = await call('Match({id:89938408}){result:{},feed:{events:[{}]}}'); const r = (j.responses || {})['MatchResult({id:89938408})'], e = Object.values(j.responses || {}).map((x) => x.entity).filter((x) => x && /^Match(Goal|Player|Stop|Start)/.test(x.__typename)).length; const s = JSON.stringify([r && r.entity.homeGoals, r && r.entity.awayGoals, r && r.entity.finished, e, await lagst(88053272)]); if (s !== f) console.log('LIVE', new Date().toISOString().slice(11, 19), s); f = s; await vila(10); }
   process.exit(1);
 })();
