@@ -1,5 +1,5 @@
 {
- "andrad": "2027-01-02T15:06:18.507Z",
+ "andrad": "2027-01-02T19:33:44.444Z",
  "lag": {
   "88053260": {
    "m": [
@@ -45,12 +45,12 @@
     }
    ],
    "tb": [
-    "Roskilde Basketball Klub Ravens|1|0|46|24|2",
+    "SISU 1|2|0|97|71|4",
+    "Roskilde Basketball Klub Ravens|1|1|87|77|2",
     "Högsbo Basket|1|1|47|67|2",
-    "Lobas|1|0|43|27|2",
-    "SISU 1|0|0|0|0|0",
-    "BK50 P13|0|1|21|23|0",
-    "Svendborg Basketball Club|0|1|27|43|0"
+    "BK50 P13|1|1|73|48|2",
+    "Lobas|1|1|73|71|2",
+    "Svendborg Basketball Club|0|2|52|95|0"
    ]
   },
   "88053264": {
@@ -89,11 +89,11 @@
     }
    ],
    "tb": [
-    "Högsbo Basket 1|1|0|50|8|2",
-    "Aabyhøj Basketball|1|0|44|18|2",
-    "Hillerød Basketball Klub Huskies U13|0|0|0|0|0",
-    "BK Amager|0|1|18|44|0",
-    "BK50 F14|0|1|8|50|0"
+    "Aabyhøj Basketball|2|0|109|22|4",
+    "Högsbo Basket 1|2|0|83|22|4",
+    "BK Amager|1|1|47|54|2",
+    "Hillerød Basketball Klub Huskies U13|0|2|24|62|0",
+    "BK50 F14|0|2|12|115|0"
    ]
   },
   "88053268": {
@@ -132,11 +132,11 @@
     }
    ],
    "tb": [
-    "Stevnsgade Basketball|1|0|35|11|2",
+    "Falcon Basketball 2014 Gul|2|0|68|51|4",
+    "Stevnsgade Basketball|1|1|63|44|2",
     "Malbas BBK Panthers 1|1|1|53|60|2",
-    "Falcon Basketball 2014 Gul|1|0|35|23|2",
-    "Högsbo Basket 2|0|1|23|35|0",
-    "Lobas|0|1|25|42|0"
+    "Högsbo Basket 2|1|1|59|56|2",
+    "Lobas|0|2|46|78|0"
    ]
   },
   "88053272": {
@@ -175,11 +175,11 @@
     }
    ],
    "tb": [
-    "Rostock Seawolves|1|0|37|11|2",
-    "Virum Vipers|1|0|27|24|2",
-    "Alvik Basketbollklubb|1|0|17|14|2",
-    "BK50 F13|0|1|14|17|0",
-    "Högsbo Basket 1|0|2|35|64|0"
+    "Rostock Seawolves|2|0|73|15|4",
+    "Alvik Basketbollklubb|2|0|63|30|4",
+    "Virum Vipers|1|1|43|70|2",
+    "Högsbo Basket 1|0|2|35|64|0",
+    "BK50 F13|0|2|18|53|0"
    ]
   },
   "88053276": {
@@ -219,8 +219,8 @@
    ],
    "tb": [
     "BASS Berlin|2|0|91|33|4",
-    "Bk Marbo|1|0|39|21|2",
-    "SISU|1|0|19|18|2",
+    "Bk Marbo|2|0|69|47|4",
+    "SISU|1|1|45|48|2",
     "Malbas BBK 2 Malbas|0|2|34|62|0",
     "Högsbo Basket 2|0|2|38|87|0"
    ]
@@ -262,8 +262,8 @@
    ],
    "tb": [
     "Team Hamburg|2|0|84|18|4",
-    "Danderyd basket|1|0|35|16|2",
-    "IK Eos Lund F14|0|0|0|0|0",
+    "Danderyd basket|2|0|79|33|4",
+    "IK Eos Lund F14|0|1|17|44|0",
     "Hørsholm 79ers P13Hvid|0|2|30|72|0",
     "Högsbo Basket 3|0|1|4|47|0"
    ]
