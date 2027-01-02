@@ -12,9 +12,10 @@ async function hamta(id) {
   const namn = (s) => { const a = (E.find(([k]) => k.startsWith(`MatchActor({actor:"${s}"`) && k.includes(id)) || [])[1]; const t = a && E.find(([k]) => k === `Team({id:${a.id}})`); return {id: a ? a.id : null, n: t && t[1].name ? t[1].name.fullName || '' : ''}; };
   const h = namn('home'), b = namn('away'), M = (E.find(([k]) => k === `Match({id:${id}})`) || [])[1] || {}, res = (E.find(([k]) => /result/i.test(k) && k.includes(id)) || [])[1] || {};
   const sida = /Högsbo/.test(h.n) ? 'home' : /Högsbo/.test(b.n) ? 'away' : null;
+  const typer = {}; E.forEach(([k, e]) => { if (k.startsWith('MatchEvent(')) typer[e.__typename] = (typer[e.__typename] || 0) + 1; });
   const rader = E.filter(([k, e]) => k.startsWith('MatchEvent(') && /MatchGoal|Foul|Timeout/.test(e.__typename)).map(([, e]) => e).sort((x, y) => x.id - y.id)
     .map((e) => [e.id, e.period, e.relativeTime, e.__typename, e.side, e.value, e.homeScore, e.awayScore, e.playerNr, e.side === sida && e.playerName ? kort(e.playerName) : '', e.foulType].map(rens).join(';'));
-  return {id: String(id), klar: M.finished === true, sida, hemma: h.n, borta: b.n, res: res.homeGoals == null ? '' : `${res.homeGoals}-${res.awayGoals}`, per: (res.periodScores || []).map((p) => `${p.homeGoals}-${p.awayGoals}`), rader};
+  return {id: String(id), klar: M.finished === true, sida, hemma: h.n, borta: b.n, res: res.homeGoals == null ? '' : `${res.homeGoals}-${res.awayGoals}`, typer, per: (res.periodScores || []).map((p) => `${p.homeGoals}-${p.awayGoals}`), rader};
 }
 (async () => {
   if (test.length) { for (const id of test) console.log('TEST ' + JSON.stringify(await hamta(id))); return; }
